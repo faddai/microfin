@@ -22,8 +22,8 @@
                 <tr>
                     <td>{{ $loop->iteration }}</td>
                     <td>{{ $branch->name }}</td>
-                    <td>{{ $branch->code or 'N/A' }}</td>
-                    <td>{{ $branch->location or 'N/A' }}</td>
+                    <td>{{ $branch->code ?? 'N/A' }}</td>
+                    <td>{{ $branch->location ?? 'N/A' }}</td>
                     <td>{{ $branch->status ? 'Operational' : 'Not Operational' }}</td>
                 </tr>
             @endforeach

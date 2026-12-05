@@ -15,13 +15,13 @@ class AddLedgerTransactionJobTest extends TestCase
         $valueDate = Carbon::parse('2 months ago')->format('Y-m-d');
 
         $this->request->merge(
-            factory(LedgerTransaction::class)
+            LedgerTransaction::factory()
                 ->make([
                     'uuid'       => '',
                     'value_date' => $valueDate,
                     'entries'    => [
-                        factory(LedgerEntry::class)->make(['dr' => 200])->toArray(),
-                        factory(LedgerEntry::class)->make(['cr' => 200])->toArray(),
+                        LedgerEntry::factory()->make(['dr' => 200])->toArray(),
+                        LedgerEntry::factory()->make(['cr' => 200])->toArray(),
                     ],
                 ])
                 ->toArray()
@@ -38,10 +38,10 @@ class AddLedgerTransactionJobTest extends TestCase
 
     public function test_able_to_save_the_user_who_created_the_transaction()
     {
-        $this->request->merge(factory(LedgerTransaction::class)->make([
+        $this->request->merge(LedgerTransaction::factory()->make([
             'entries' => [
-                factory(LedgerEntry::class)->make(['dr' => 200])->toArray(),
-                factory(LedgerEntry::class)->make(['cr' => 200])->toArray(),
+                LedgerEntry::factory()->make(['dr' => 200])->toArray(),
+                LedgerEntry::factory()->make(['cr' => 200])->toArray(),
             ],
         ])->toArray());
 
@@ -52,10 +52,10 @@ class AddLedgerTransactionJobTest extends TestCase
 
     public function test_able_to_save_branch_where_the_transaction_originated_from()
     {
-        $this->request->merge(factory(LedgerTransaction::class)->make([
+        $this->request->merge(LedgerTransaction::factory()->make([
             'entries' => [
-                factory(LedgerEntry::class)->make(['dr' => 200])->toArray(),
-                factory(LedgerEntry::class)->make(['cr' => 200])->toArray(),
+                LedgerEntry::factory()->make(['dr' => 200])->toArray(),
+                LedgerEntry::factory()->make(['cr' => 200])->toArray(),
             ],
         ])->toArray());
 
@@ -69,12 +69,12 @@ class AddLedgerTransactionJobTest extends TestCase
      */
     public function test_able_to_post_ledger_entries_as_part_of_a_transaction()
     {
-        $txn = factory(LedgerTransaction::class)->make();
+        $txn = LedgerTransaction::factory()->make();
 
         $this->request->merge(array_merge($txn->toArray(), [
                 'entries' => [
-                    factory(LedgerEntry::class)->make(['dr' => 2000])->toArray(),
-                    factory(LedgerEntry::class)->make([
+                    LedgerEntry::factory()->make(['dr' => 2000])->toArray(),
+                    LedgerEntry::factory()->make([
                         'cr'        => 2000,
                         'ledger_id' => Ledger::firstOrCreate(['code' => 4002])->id,
                     ])->toArray(),
@@ -90,17 +90,15 @@ class AddLedgerTransactionJobTest extends TestCase
         self::assertEquals($txn->uuid, $transaction->uuid);
     }
 
-    /**
-     * @expectedException App\Exceptions\UnbalancedLedgerEntryException
-     */
-    public function test_throws_an_exception_for_unbalanced_entries()
+        public function test_throws_an_exception_for_unbalanced_entries()
     {
+        $this->expectException(\App\Exceptions\UnbalancedLedgerEntryException::class);
         $this->request->merge([
-            factory(LedgerTransaction::class)->make()->toArray(),
+            LedgerTransaction::factory()->make()->toArray(),
             'entries' => [
-                factory(LedgerEntry::class)->make(['dr' => 2000])->toArray(),
-                factory(LedgerEntry::class)->make(['dr' => 100])->toArray(),
-                factory(LedgerEntry::class)->make([
+                LedgerEntry::factory()->make(['dr' => 2000])->toArray(),
+                LedgerEntry::factory()->make(['dr' => 100])->toArray(),
+                LedgerEntry::factory()->make([
                     'cr'        => 2000,
                     'ledger_id' => Ledger::whereCode(4002)->first()->id,
                 ])->toArray(),

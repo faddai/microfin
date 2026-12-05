@@ -24,20 +24,20 @@ class LoanDisbursalListenerTest extends TestCase
         $this->setAuthenticatedUserForRequest();
 
         $this->request->merge(
-            factory(Loan::class, 'customer')
+            Loan::factory()->customer()
                 ->make([
                     'disbursed_at'                  => Carbon::parse('Feb 20, 2017'),
                     'amount'                        => 10000,
                     'rate'                          => 9,
                     'tenure_id'                     => Tenure::firstOrCreate(['number_of_months' => 24])->id,
                     'repayment_plan_id'             => RepaymentPlan::firstOrCreate(['label' => RepaymentPlan::MONTHLY])->id,
-                    'client_id'                     => factory(Client::class, 'individual')->create(['account_balance' => 0])->id,
+                    'client_id'                     => Client::factory()->individual()->create(['account_balance' => 0])->id,
                     'interest_calculation_strategy' => Loan::REDUCING_BALANCE_STRATEGY,
                 ])
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertEquals(0, $loan->client->getAccountBalance(false));
 
@@ -68,16 +68,16 @@ class LoanDisbursalListenerTest extends TestCase
 
         // create a customer loan
         $this->request->merge(
-            factory(Loan::class, 'customer')
+            Loan::factory()->customer()
                 ->make([
                     'amount'    => 10000,
                     'fees'      => $fees,
-                    'client_id' => factory(Client::class)->create(['account_balance' => 0])->id,
+                    'client_id' => Client::factory()->create(['account_balance' => 0])->id,
                 ]) // deductable fees = 0.015 * 10000 = 150
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertEquals(500, $loan->getTotalFees());
         self::assertEquals(350, $loan->getUpfrontFees());
@@ -119,16 +119,16 @@ class LoanDisbursalListenerTest extends TestCase
 
         // create a customer loan
         $this->request->merge(
-            factory(Loan::class, 'customer')
+            Loan::factory()->customer()
                 ->make([
                     'amount'    => 10000,
                     'fees'      => $fees,
-                    'client_id' => factory(Client::class)->create(['account_balance' => 0])->id,
+                    'client_id' => Client::factory()->create(['account_balance' => 0])->id,
                 ])
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertEquals(400, $loan->getTotalFees());
         self::assertEquals(0, $loan->getUpfrontFees());

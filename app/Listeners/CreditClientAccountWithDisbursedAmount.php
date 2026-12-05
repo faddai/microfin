@@ -57,6 +57,6 @@ class CreditClientAccountWithDisbursedAmount
             return $loan->disbursedBy;
         });
 
-        return dispatch_now(new AddClientDepositJob($request, $loan->client, true));
+        return dispatch_sync(new AddClientDepositJob($request, $loan->client, true));
     }
 }

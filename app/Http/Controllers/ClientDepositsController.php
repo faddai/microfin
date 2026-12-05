@@ -20,7 +20,7 @@ class ClientDepositsController extends Controller
     public function store(DepositFormRequest $request)
     {
         try {
-            $this->dispatch(new AddClientDepositJob($request, Client::findOrFail($request->get('client_id'))));
+            $this->dispatchSync(new AddClientDepositJob($request, Client::findOrFail($request->get('client_id'))));
         } catch (\Exception $exception) {
             logger('Deposit could not be recorded', compact('exception'));
 

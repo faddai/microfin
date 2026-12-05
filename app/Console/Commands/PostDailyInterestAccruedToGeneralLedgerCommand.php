@@ -41,7 +41,7 @@ class PostDailyInterestAccruedToGeneralLedgerCommand extends Command
 
         $this->info('Posting accrued daily interest');
 
-        $processed = $this->dispatch(new PostDailyInterestAccruedToGeneralLedgerJob($date));
+        $processed = $this->dispatchSync(new PostDailyInterestAccruedToGeneralLedgerJob($date));
 
         $this->info('Total loans processed: '.$processed);
     }

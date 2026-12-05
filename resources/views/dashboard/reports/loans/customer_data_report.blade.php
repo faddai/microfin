@@ -13,7 +13,7 @@
                     <select name="client_type" class="form-control">
                         <option value="">All Client Types</option>
                         @foreach(['Individual', 'Corporate'] as $clientable)
-                            <option value="Morph{{ $clientable }}" {{ str_contains(request('client_type'), $clientable) ? 'selected' : '' }}>{{ $clientable }}</option>
+                            <option value="Morph{{ $clientable }}" {{ Str::contains(request('client_type'), $clientable) ? 'selected' : '' }}>{{ $clientable }}</option>
                         @endforeach
                     </select>
                 </div>

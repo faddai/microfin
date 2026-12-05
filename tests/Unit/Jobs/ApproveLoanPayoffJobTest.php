@@ -17,23 +17,22 @@ class ApproveLoanPayoffJobTest extends TestCase
     private function createLoan(array $data = [])
     {
         $this->request->merge(
-            factory(Loan::class, 'customer')
-                ->states('approved', 'disbursed')
+            Loan::factory()->customer()->approved()->disbursed()
                 ->make($data)
                 ->toArray()
         );
 
         return $this->approveAndDisburseLoan(
-            $this->dispatch(new AddLoanJob($this->request, null, false)),
+            $this->dispatchSync(new AddLoanJob($this->request, null, false)),
             $this->request
         );
     }
 
     private function payoffLoan(Loan $loan, array $data = [])
     {
-        $this->request->replace(factory(LoanPayoff::class)->make($data)->toArray());
+        $this->request->replace(LoanPayoff::factory()->make($data)->toArray());
 
-        return $this->dispatch(new AddLoanPayoffJob($this->request, $loan));
+        return $this->dispatchSync(new AddLoanPayoffJob($this->request, $loan));
     }
 
     public function test_that_a_paid_off_loan_ceases_being_an_active_loan()
@@ -57,7 +56,7 @@ class ApproveLoanPayoffJobTest extends TestCase
 
         $payoff = $this->payoffLoan($loan, ['principal' => 400, 'interest' => 180]);
 
-        $approved = $this->dispatch(new ApproveLoanPayoffJob($this->request, $payoff));
+        $approved = $this->dispatchSync(new ApproveLoanPayoffJob($this->request, $payoff));
 
         $approvedPayoff = $approved->fresh();
 
@@ -109,7 +108,7 @@ class ApproveLoanPayoffJobTest extends TestCase
         self::assertEquals(0, $payoff->penalty);
         self::assertEquals(0, $payoff->fees);
 
-        $approved = $this->dispatch(new ApproveLoanPayoffJob($this->request, $payoff));
+        $approved = $this->dispatchSync(new ApproveLoanPayoffJob($this->request, $payoff));
 
         self::assertTrue($approved->loan->isFullyPaid());
         self::assertFalse($approved->loan->isRunning()); // paid off loan ceases being active
@@ -173,7 +172,7 @@ class ApproveLoanPayoffJobTest extends TestCase
         self::assertEquals(200, $payoff->penalty);
         self::assertEquals(0, $payoff->fees);
 
-        $approved = $this->dispatch(new ApproveLoanPayoffJob($this->request, $payoff));
+        $approved = $this->dispatchSync(new ApproveLoanPayoffJob($this->request, $payoff));
 
         self::assertTrue($approved->loan->isFullyPaid());
         self::assertEquals(270 + (180 + 200), $approved->loan->product->interestReceivableLedger->entries->sum('cr'));
@@ -189,12 +188,12 @@ class ApproveLoanPayoffJobTest extends TestCase
         $loan = $this->createLoan([
             'amount'    => 1000,
             'rate'      => 9,
-            'client_id' => factory(Client::class, 'individual')->create(['account_balance' => 2402.4902])->id,
+            'client_id' => Client::factory()->individual()->create(['account_balance' => 2402.4902])->id,
         ]);
 
         $payoff = $this->payoffLoan($loan, ['principal' => 180, 'interest' => 500]);
 
-        $this->dispatch(new ApproveLoanPayoffJob($this->request, $payoff));
+        $this->dispatchSync(new ApproveLoanPayoffJob($this->request, $payoff));
 
         // whatever account balance the client had before pay off should remain the same
         // realistically, a Client will have 0 balance prior to payoff
@@ -211,7 +210,7 @@ class ApproveLoanPayoffJobTest extends TestCase
 
         $payoff = $this->payoffLoan($loan, ['principal' => 180, 'interest' => 500]);
 
-        $this->dispatch(new ApproveLoanPayoffJob($this->request, $payoff));
+        $this->dispatchSync(new ApproveLoanPayoffJob($this->request, $payoff));
 
         $loan = $loan->fresh();
 
@@ -254,7 +253,7 @@ class ApproveLoanPayoffJobTest extends TestCase
 
         $payoff = $this->payoffLoan($loan, ['principal' => 180, 'interest' => 500]);
 
-        $this->dispatch(new ApproveLoanPayoffJob($this->request, $payoff));
+        $this->dispatchSync(new ApproveLoanPayoffJob($this->request, $payoff));
 
         $loan = $loan->fresh();
 

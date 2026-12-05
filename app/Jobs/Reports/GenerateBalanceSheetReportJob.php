@@ -120,7 +120,7 @@ class GenerateBalanceSheetReportJob
                 if ($ledgerCategoryType === LedgerCategory::CAPITAL) {
                     $this->request->merge(['startDate' => Carbon::today()->startOfYear(), 'endDate' => $date]);
 
-                    $collection->first()->get('ledgers')['Net Profit/Loss'] = $this->dispatch(
+                    $collection->first()->get('ledgers')['Net Profit/Loss'] = $this->dispatchSync(
                         new GenerateIncomeStatementReportJob($this->request)
                     )->net_profit;
                 }

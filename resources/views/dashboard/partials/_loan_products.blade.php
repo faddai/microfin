@@ -26,8 +26,8 @@
                     <td>{{ $product->name }}</td>
                     <td>{{ number_format($product->min_loan_amount ?? 0, 2) }}</td>
                     <td>{{ number_format($product->max_loan_amount ?? 0, 2) }}</td>
-                    <td>{{ $product->principalLedger->name or 'n/a' }}</td>
-                    <td>{{ $product->interestReceivableLedger->name or 'n/a' }}</td>
+                    <td>{{ $product->principalLedger->name ?? 'n/a' }}</td>
+                    <td>{{ $product->interestReceivableLedger->name ?? 'n/a' }}</td>
                     <td>
                         <div class="btn-group btn-group-sm" role="group" aria-label="Action buttons">
                             <a href="#edit-product-modal" data-toggle="modal" class="btn btn-default"

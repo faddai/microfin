@@ -46,7 +46,7 @@
 
                                 <div class="col-md-3 m-b">
                                     <small class="text-primary">Middle Name</small>
-                                    <div class="font-bold">{{ $client->clientable->middlename or 'N/A'}}</div>
+                                    <div class="font-bold">{{ $client->clientable->middlename ?? 'N/A'}}</div>
                                 </div>
 
                                 <div class="col-md-3 m-b">
@@ -56,27 +56,27 @@
 
                                 <div class="col-md-3 m-b">
                                     <small class="text-primary">Account Number</small>
-                                    <div class="font-bold">{{ $client->account_number or 'N/A' }}</div>
+                                    <div class="font-bold">{{ $client->account_number ?? 'N/A' }}</div>
                                 </div>
 
                                 <div class="col-md-3 m-b">
                                     <small class="text-primary">Branch</small>
-                                    <div class="font-bold">{{ $client->branch->name or 'N/A' }}</div>
+                                    <div class="font-bold">{{ $client->branch->name ?? 'N/A' }}</div>
                                 </div>
 
                                 <div class="col-md-3 m-b">
                                     <small class="text-primary">Relationship Manager</small>
-                                    <div class="font-bold">{{ $client->relationshipManager->name or 'N/A' }}</div>
+                                    <div class="font-bold">{{ $client->relationshipManager->name ?? 'N/A' }}</div>
                                 </div>
 
                                 <div class="col-md-3 m-b">
                                     <small class="text-primary">Email</small>
-                                    <div class="font-bold">{{ $client->email or 'N/A'}}</div>
+                                    <div class="font-bold">{{ $client->email ?? 'N/A'}}</div>
                                 </div>
 
                                 <div class="col-md-3 m-b">
                                     <small class="text-primary">Contact Number</small>
-                                    <div class="font-bold">{{ $client->phone1 or 'N/A' }}</div>
+                                    <div class="font-bold">{{ $client->phone1 ?? 'N/A' }}</div>
                                 </div>
 
                                 <div class="col-md-3 m-b">
@@ -86,7 +86,7 @@
 
                                 <div class="col-md-3 m-b">
                                     <small class="text-primary">Address</small>
-                                    <div class="font-bold">{{ $client->address or 'N/A' }}</div>
+                                    <div class="font-bold">{{ $client->address ?? 'N/A' }}</div>
                                 </div>
 
                                 <div class="col-md-3 m-b">
@@ -96,7 +96,7 @@
 
                                 <div class="col-md-3 m-b">
                                     <small class="text-primary">Nationality</small>
-                                    <div class="font-bold">{{ $client->country->nationality or 'N/A' }}</div>
+                                    <div class="font-bold">{{ $client->country->nationality ?? 'N/A' }}</div>
                                 </div>
 
                                 <div class="col-md-3 m-b">
@@ -108,7 +108,7 @@
 
                                 <div class="col-md-3 m-b">
                                     <small class="text-primary">ID No.</small>
-                                    <div class="font-bold">{{ $client->identification_number or 'N/A' }}</div>
+                                    <div class="font-bold">{{ $client->identification_number ?? 'N/A' }}</div>
                                 </div>
 
                             </div>

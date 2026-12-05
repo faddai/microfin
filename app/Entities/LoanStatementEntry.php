@@ -14,7 +14,9 @@ class LoanStatementEntry extends Model
 {
     protected $fillable = ['cr', 'dr', 'value_date', 'narration', 'loan_statement_id', 'created_at'];
 
-    protected $dates = ['value_date'];
+    protected $casts = [
+        'value_date' => 'datetime',
+    ];
 
     protected static function boot()
     {

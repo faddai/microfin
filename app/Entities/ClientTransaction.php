@@ -5,14 +5,24 @@ namespace App\Entities;
 use App\Entities\Accounting\Ledger;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class ClientTransaction extends Model
 {
+    use HasFactory;
+
+    protected static function newFactory()
+    {
+        return \Database\Factories\ClientTransactionFactory::new();
+    }
+
     protected $fillable = ['uuid', 'dr', 'cr', 'narration', 'client_id', 'branch_id', 'user_id', 'receipt', 'ledger_id',
         'value_date', 'created_at',
     ];
 
-    protected $dates = ['value_date'];
+    protected $casts = [
+        'value_date' => 'datetime',
+    ];
 
     /**
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo

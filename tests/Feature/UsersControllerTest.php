@@ -12,20 +12,20 @@ class UsersControllerTest extends TestCase
 {
     private $user;
 
-    public function setUp()
+    public function setUp(): void
     {
         parent::setUp();
 
-        auth()->login(factory(User::class)->create());
+        auth()->login(User::factory()->create());
 
-        $this->user = factory(User::class)->create();
+        $this->user = User::factory()->create();
     }
 
     public function test_add_user()
     {
         $params = [
             'name'                  => faker()->name,
-            'branch_id'             => factory(\App\Entities\Branch::class)->create()->id,
+            'branch_id'             => \App\Entities\Branch::factory()->create()->id,
             'roles'                 => [Role::firstOrCreate(['display_name' => Role::ACCOUNT_MANAGER])->id],
             'email'                 => faker()->unique()->email,
             'password'              => 'secret1234',
@@ -36,7 +36,7 @@ class UsersControllerTest extends TestCase
             ->assertStatus(302)
             ->assertRedirect(route_with_hash('settings.index', '#users'))
             ->assertSessionHas(
-                'flash_notification.message',
+                'flash_notification.0.message',
                 'User created. An email notification has been sent to the user to set a password.'
             );
     }
@@ -54,7 +54,7 @@ class UsersControllerTest extends TestCase
 
         $this->put('users/'.$this->user->id, compact('roles'))
             ->assertRedirect(route_with_hash('settings.index', '#users'))
-            ->assertSessionHas('flash_notification.message', 'User details updated');
+            ->assertSessionHas('flash_notification.0.message', 'User details updated');
 
         self::assertCount(2, $this->user->roles);
     }
@@ -76,7 +76,7 @@ class UsersControllerTest extends TestCase
 
         $this->put('users/'.$this->user->id, ['roles' => [$branchManager]])
             ->assertRedirect(route_with_hash('settings.index', '#users'))
-            ->assertSessionHas('flash_notification.message', 'User details updated');
+            ->assertSessionHas('flash_notification.0.message', 'User details updated');
 
         self::assertCount(1, $this->user->roles);
     }
@@ -87,7 +87,7 @@ class UsersControllerTest extends TestCase
 
         $this->put('users/'.$this->user->id, $params)
             ->assertRedirect(route_with_hash('settings.index', '#users'))
-            ->assertSessionHas('flash_notification.message', 'User details updated');
+            ->assertSessionHas('flash_notification.0.message', 'User details updated');
 
         self::assertFalse($this->user->fresh()->isActive());
     }
@@ -98,7 +98,7 @@ class UsersControllerTest extends TestCase
 
         $this->put('users/'.$this->user->id, $params)
             ->assertRedirect(route_with_hash('settings.index', '#users'))
-            ->assertSessionHas('flash_notification.message', 'User details updated');
+            ->assertSessionHas('flash_notification.0.message', 'User details updated');
 
         self::assertTrue($this->user->fresh()->isActive());
     }

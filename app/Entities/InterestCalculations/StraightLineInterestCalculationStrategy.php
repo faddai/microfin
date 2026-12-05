@@ -62,7 +62,7 @@ class StraightLineInterestCalculationStrategy implements LoanInterestCalculation
                 'due_date'  => $dueDate,
             ]);
 
-            $repayments->push($this->dispatch(new AddLoanRepaymentJob($request)));
+            $repayments->push($this->dispatchSync(new AddLoanRepaymentJob($request)));
         }
 
         return $repayments;

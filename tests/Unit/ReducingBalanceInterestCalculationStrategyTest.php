@@ -23,7 +23,7 @@ class ReducingBalanceInterestCalculationStrategyTest extends TestCase
 
         $repaymentPlan = RepaymentPlan::firstOrCreate(['label' => RepaymentPlan::MONTHLY]);
 
-        $loan = factory(Loan::class)->make([
+        $loan = Loan::factory()->make([
             'amount'                        => 10000,
             'tenure_id'                     => Tenure::firstOrCreate(['number_of_months' => 24])->id,
             'repayment_plan_id'             => $repaymentPlan->id,
@@ -34,15 +34,15 @@ class ReducingBalanceInterestCalculationStrategyTest extends TestCase
 
         $this->request->merge($loan->toArray());
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         $schedule = $loan->schedule;
 
         self::assertCount(24, $schedule);
-        self::assertEquals(1101.06, $schedule->first()->amount, '', 0.1);
-        self::assertEquals(900, $schedule->first()->interest, '', 0.1);
-        self::assertEquals(130.23, $schedule->first()->principal, '', 0.1);
-        self::assertEquals(70.83, $schedule->first()->fees, '', 0.1);
+        self::assertEqualsWithDelta(1101.06, $schedule->first()->amount, 0.1);
+        self::assertEqualsWithDelta(900, $schedule->first()->interest, 0.1);
+        self::assertEqualsWithDelta(130.23, $schedule->first()->principal, 0.1);
+        self::assertEqualsWithDelta(70.83, $schedule->first()->fees, 0.1);
         self::assertEquals(
             $loan->created_at->copy()->startOfDay()->addWeekdays($repaymentPlan->number_of_days),
             $schedule->first()->due_date
@@ -52,8 +52,8 @@ class ReducingBalanceInterestCalculationStrategyTest extends TestCase
             $schedule->get(1)->due_date
         );
         self::assertEquals(1700, $loan->getTotalFees(false));
-        self::assertEquals(10000, $schedule->sum('principal'), '', 0.1);
-        self::assertEquals(14725.50, $schedule->sum('interest'), '', 0.1);
+        self::assertEqualsWithDelta(10000, $schedule->sum('principal'), 0.1);
+        self::assertEqualsWithDelta(14725.50, $schedule->sum('interest'), 0.1);
     }
 
     public function test_able_to_generate_loan_repayments_schedule_for_a_loan_with_weekly_repayments()
@@ -62,7 +62,7 @@ class ReducingBalanceInterestCalculationStrategyTest extends TestCase
 
         $repaymentPlan = RepaymentPlan::firstOrCreate(['label' => RepaymentPlan::WEEKLY]);
 
-        $loan = factory(Loan::class)->make([
+        $loan = Loan::factory()->make([
             'amount'                        => 10000,
             'tenure_id'                     => Tenure::firstOrCreate(['number_of_months' => 24])->id,
             'repayment_plan_id'             => $repaymentPlan->id,
@@ -73,15 +73,15 @@ class ReducingBalanceInterestCalculationStrategyTest extends TestCase
 
         $this->request->merge($loan->toArray());
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         $schedule = $loan->schedule;
 
         self::assertCount(96, $schedule);
-        self::assertEquals(261.98, $schedule->first()->amount, '', 0.1);
-        self::assertEquals(225, $schedule->first()->interest, '', 0.1);
-        self::assertEquals(19.28, $schedule->first()->principal, '', 0.1);
-        self::assertEquals(17.71, $schedule->first()->fees, '', 0.1);
+        self::assertEqualsWithDelta(261.98, $schedule->first()->amount, 0.1);
+        self::assertEqualsWithDelta(225, $schedule->first()->interest, 0.1);
+        self::assertEqualsWithDelta(19.28, $schedule->first()->principal, 0.1);
+        self::assertEqualsWithDelta(17.71, $schedule->first()->fees, 0.1);
         self::assertEquals(
             $loan->created_at->copy()->startOfDay()->addWeekdays($repaymentPlan->number_of_days),
             $schedule->first()->due_date
@@ -98,7 +98,7 @@ class ReducingBalanceInterestCalculationStrategyTest extends TestCase
         $this->setAuthenticatedUserForRequest();
 
         $this->request->merge(
-            factory(Loan::class, 'staff')
+            Loan::factory()->staff()
                 ->make([
                     'amount'                        => 6000,
                     'rate'                          => 2,
@@ -108,9 +108,11 @@ class ReducingBalanceInterestCalculationStrategyTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
-        self::assertEquals(6000, $loan->schedule->sum('principal'));
+        // Float sums carry epsilon error (e.g. 6000.00000000002); PHPUnit 7.5
+        // no longer applies an implicit delta, so compare within a cent.
+        self::assertEqualsWithDelta(6000, $loan->schedule->sum('principal'), 0.01);
     }
 
     /**
@@ -122,8 +124,8 @@ class ReducingBalanceInterestCalculationStrategyTest extends TestCase
 
         $reducingBalanceSchedule = $this->getSampleReducingBalanceSchedule();
 
-        $loan = factory(Loan::class)
-            ->states('approved', 'disbursed')
+        $loan = Loan::factory()
+            ->approved()->disbursed()
             ->make([
                 'disbursed_at'                  => Carbon::parse('Jan 03, 2017'),
                 'amount'                        => 10000,
@@ -136,7 +138,7 @@ class ReducingBalanceInterestCalculationStrategyTest extends TestCase
 
         $this->request->merge($loan->toArray());
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         $schedule = $loan->schedule;
 
@@ -154,10 +156,10 @@ class ReducingBalanceInterestCalculationStrategyTest extends TestCase
                 'fees'           => $repayment->getFees(),
             ]);
 
-            self::assertEquals(round($reducingBalanceSchedule[$_][0], 2), $openingBalance, '', 0.1);
-            self::assertEquals($reducingBalanceSchedule[$_][1], $repayment->getPrincipal(false), '', 0.1);
-            self::assertEquals($reducingBalanceSchedule[$_][2], $repayment->getInterest(false), '', 0.1);
-            self::assertEquals($reducingBalanceSchedule[$_][3], $repayment->getFees(false), '', 0.1);
+            self::assertEqualsWithDelta(round($reducingBalanceSchedule[$_][0], 2), $openingBalance, 0.1);
+            self::assertEqualsWithDelta($reducingBalanceSchedule[$_][1], $repayment->getPrincipal(false), 0.1);
+            self::assertEqualsWithDelta($reducingBalanceSchedule[$_][2], $repayment->getInterest(false), 0.1);
+            self::assertEqualsWithDelta($reducingBalanceSchedule[$_][3], $repayment->getFees(false), 0.1);
 
             $cummulativeInterest += round($repayment->interest, 2);
 

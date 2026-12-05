@@ -1,22 +1,24 @@
 <?php
-/**
- * Author: Francis Addai <me@faddai.com>
- * Date: 02/12/2016
- * Time: 15:37.
- */
+
+namespace Database\Factories;
+
 use App\Entities\Loan;
 use App\Entities\LoanRepayment;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
-/*
- * @var Illuminate\Database\Eloquent\Factory $factory
- */
-$factory->define(LoanRepayment::class, function () {
-    $loan = factory(Loan::class)->create();
+class LoanRepaymentFactory extends Factory
+{
+    protected $model = LoanRepayment::class;
 
-    return [
-        'loan_id'        => $loan->id,
-        'amount'         => faker()->randomNumber(4),
-        'payment_method' => 'cash',
-        'has_been_paid'  => 0,
-    ];
-});
+    public function definition()
+    {
+        $loan = Loan::factory()->create();
+
+        return [
+            'loan_id'        => $loan->id,
+            'amount'         => $this->faker->randomNumber(4),
+            'payment_method' => 'cash',
+            'has_been_paid'  => 0,
+        ];
+    }
+}

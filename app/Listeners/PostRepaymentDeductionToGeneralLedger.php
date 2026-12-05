@@ -113,7 +113,7 @@ class PostRepaymentDeductionToGeneralLedger
                 $this->feesPaid -= $feeDeducted;
             });
 
-        $this->dispatch(new AddLedgerTransactionJob(new Request([
+        $this->dispatchSync(new AddLedgerTransactionJob(new Request([
             'branch_id' => $this->currentDeduction->loan->createdBy->branch->id,
             'entries'   => $entries,
             'loan_id'   => $this->currentDeduction->loan->id,

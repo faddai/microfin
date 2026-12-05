@@ -20,16 +20,16 @@ class AutomatedLoanRepaymentJobTest extends TestCase
         $this->setAuthenticatedUserForRequest();
 
         $this->request->merge(
-            factory(Loan::class)->make([
+            Loan::factory()->make([
                 'amount'     => 10000,
                 'rate'       => 6,
                 'created_at' => Carbon::parse('Dec 16, 2016'),
                 'tenure_id'  => Tenure::firstOrCreate(['number_of_months' => 4])->id,
-                'client_id'  => factory(Client::class, 'corporate')->create(['account_balance' => 20000])->id,
+                'client_id'  => Client::factory()->corporate()->create(['account_balance' => 20000])->id,
             ])->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertNotNull($loan->schedule);
         self::assertFalse($loan->isRunning());
@@ -51,10 +51,10 @@ class AutomatedLoanRepaymentJobTest extends TestCase
 
         $dueDate = $disbursalDate->copy()->addWeekdays($repaymentPlan->number_of_days);
 
-        $client = factory(Client::class, 'individual')->create(['account_balance' => 0]);
+        $client = Client::factory()->individual()->create(['account_balance' => 0]);
 
         $this->request->merge(
-            factory(Loan::class)
+            Loan::factory()
                 ->make([
                     'disbursed_at'      => $disbursalDate,
                     'repayment_plan_id' => $repaymentPlan->id,
@@ -66,7 +66,7 @@ class AutomatedLoanRepaymentJobTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         $this->approveAndDisburseLoan($loan);
 
@@ -75,7 +75,7 @@ class AutomatedLoanRepaymentJobTest extends TestCase
         self::assertEquals($dueDate, $loan->schedule->first()->due_date);
 
         // do deductions
-        $this->dispatch(new AutomatedLoanRepaymentJob($dueDate));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($dueDate));
 
         $loan = $loan->fresh();
 
@@ -96,10 +96,10 @@ class AutomatedLoanRepaymentJobTest extends TestCase
 
         $dueDate = $disbursalDate->copy()->addWeekdays($repaymentPlan->number_of_days);
 
-        $client = factory(Client::class, 'individual')->create(['account_balance' => 2000]);
+        $client = Client::factory()->individual()->create(['account_balance' => 2000]);
 
         $this->request->merge(
-            factory(Loan::class)
+            Loan::factory()
                 ->make([
                     'disbursed_at'      => $disbursalDate,
                     'repayment_plan_id' => $repaymentPlan->id,
@@ -111,7 +111,7 @@ class AutomatedLoanRepaymentJobTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         $this->approveAndDisburseLoan($loan);
 
@@ -119,7 +119,7 @@ class AutomatedLoanRepaymentJobTest extends TestCase
         self::assertCount(12, $loan->schedule); // check to make sure the right number of repayments is generated
 
         // effect repayment
-        $this->dispatch(new AutomatedLoanRepaymentJob($dueDate));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($dueDate));
 
         $repayment = $loan->fresh()->payments->first();
 
@@ -141,10 +141,10 @@ class AutomatedLoanRepaymentJobTest extends TestCase
 
         $dueDate = $disbursalDate->copy()->addWeekdays($repaymentPlan->number_of_days);
 
-        $client = factory(Client::class, 'individual')->create(['account_balance' => 200]);
+        $client = Client::factory()->individual()->create(['account_balance' => 200]);
 
         $this->request->merge(
-            factory(Loan::class)
+            Loan::factory()
                 ->make([
                     'disbursed_at'      => $disbursalDate,
                     'repayment_plan_id' => $repaymentPlan->id,
@@ -156,7 +156,7 @@ class AutomatedLoanRepaymentJobTest extends TestCase
             ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         $this->approveAndDisburseLoan($loan);
 
@@ -164,7 +164,7 @@ class AutomatedLoanRepaymentJobTest extends TestCase
         self::assertEquals($dueDate, $loan->schedule->first()->due_date);
 
         // effect repayment
-        $this->dispatch(new AutomatedLoanRepaymentJob($dueDate));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($dueDate));
 
         $repayment = $loan->fresh()->payments->first();
 
@@ -203,10 +203,10 @@ class AutomatedLoanRepaymentJobTest extends TestCase
 
         $dueDate = $disbursalDate->copy()->addWeekdays($repaymentPlan->number_of_days);
 
-        $client = factory(Client::class, 'individual')->create(['account_balance' => 1000]);
+        $client = Client::factory()->individual()->create(['account_balance' => 1000]);
 
         $this->request->merge(
-            factory(Loan::class)
+            Loan::factory()
                 ->make([
                     'disbursed_at'      => $disbursalDate,
                     'repayment_plan_id' => $repaymentPlan->id,
@@ -218,12 +218,12 @@ class AutomatedLoanRepaymentJobTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         $this->approveAndDisburseLoan($loan);
 
         // effect repayment
-        $this->dispatch(new AutomatedLoanRepaymentJob($dueDate));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($dueDate));
 
         $repayment = $loan->payments->first();
 
@@ -240,19 +240,17 @@ class AutomatedLoanRepaymentJobTest extends TestCase
         self::assertEquals(0.0, $loan->client->getAccountBalance(false));
     }
 
-    /**
-     * @expectedException App\Exceptions\InsufficientAccountBalanceException
-     */
-    public function test_deduction_shouldnt_take_a_client_account_to_a_negative_balance()
+        public function test_deduction_shouldnt_take_a_client_account_to_a_negative_balance()
     {
+        $this->expectException(\App\Exceptions\InsufficientAccountBalanceException::class);
         $this->setAuthenticatedUserForRequest();
 
         $this->expectsEvents(LoanDisbursedEvent::class);
 
-        $client = factory(Client::class, 'individual')->create(['account_balance' => 50]);
+        $client = Client::factory()->individual()->create(['account_balance' => 50]);
 
         $this->request->merge(
-            factory(Loan::class)->make([
+            Loan::factory()->make([
                 'repayment_plan_id' => RepaymentPlan::firstOrCreate(['label' => RepaymentPlan::MONTHLY])->id,
                 'tenure_id'         => Tenure::firstOrCreate(['number_of_months' => 2])->id,
                 'amount'            => 2000,
@@ -262,7 +260,7 @@ class AutomatedLoanRepaymentJobTest extends TestCase
             ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         $this->approveAndDisburseLoan($loan);
 
@@ -284,19 +282,19 @@ class AutomatedLoanRepaymentJobTest extends TestCase
         $dueDate = $disbursalDate->copy()->addWeekdays($repaymentPlan->number_of_days);
 
         $this->request->merge(
-            factory(Loan::class)->make([
+            Loan::factory()->make([
                 'disbursed_at'      => $disbursalDate,
                 'repayment_plan_id' => $repaymentPlan->id,
                 'tenure_id'         => Tenure::firstOrCreate(['number_of_months' => 5])->id,
                 'amount'            => 6000,
                 'rate'              => 4.5,
-                'client_id'         => factory(Client::class, 'individual')->create(['account_balance' => 0])->id,
+                'client_id'         => Client::factory()->individual()->create(['account_balance' => 0])->id,
                 'fees'              => [['rate' => 17, 'id' => 3]],
             ])
             ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertCount(5, $loan->schedule);
 
@@ -308,14 +306,14 @@ class AutomatedLoanRepaymentJobTest extends TestCase
         self::assertEquals(204, $loan->schedule->first()->fees);
 
         // do deductions
-        $this->dispatch(new AutomatedLoanRepaymentJob($dueDate));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($dueDate));
 
         self::assertEquals(LoanRepayment::DEFAULTED, $loan->fresh()->schedule->first()->status);
 
         // Update Client's account balance to be able to cover part of fees for the first repayment
         $loan->client()->update(['account_balance' => 200]);
 
-        $this->dispatch(new AutomatedLoanRepaymentJob($dueDate));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($dueDate));
 
         $firstScheduledRepayment = $loan->fresh()->schedule->first();
 
@@ -326,7 +324,7 @@ class AutomatedLoanRepaymentJobTest extends TestCase
         // add enough funds to pay off fees and part of interest
         $loan->client()->update(['account_balance' => 500]);
 
-        $this->dispatch(new AutomatedLoanRepaymentJob($dueDate));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($dueDate));
 
         $firstScheduledRepayment = $loan->fresh()->schedule->first();
 
@@ -339,7 +337,7 @@ class AutomatedLoanRepaymentJobTest extends TestCase
 
         $loan->client()->update(['account_balance' => 1000]);
 
-        $this->dispatch(new AutomatedLoanRepaymentJob($dueDate));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($dueDate));
 
         $firstScheduledRepayment = $loan->fresh()->schedule->first();
 
@@ -353,14 +351,14 @@ class AutomatedLoanRepaymentJobTest extends TestCase
         $this->setAuthenticatedUserForRequest();
 
         $this->request->merge(
-            factory(Loan::class)
-                ->states('approved', 'disbursed')
+            Loan::factory()
+                ->approved()->disbursed()
                 ->make([
                     'disbursed_at' => Carbon::parse('Jan 11, 2017'),
                     'tenure_id'    => Tenure::firstOrCreate(['number_of_months' => 5])->id,
                     'amount'       => 6000,
                     'rate'         => 4.5,
-                    'client_id'    => factory(Client::class, 'individual')->create(['account_balance' => 0])->id,
+                    'client_id'    => Client::factory()->individual()->create(['account_balance' => 0])->id,
                     'fees'         => [
                         Fee::whereName(Fee::ADMINISTRATION)->first()->toArray(),
                         Fee::whereName(Fee::ARRANGEMENT)->first()->fill(['is_paid_upfront' => 1])->toArray(),
@@ -369,7 +367,7 @@ class AutomatedLoanRepaymentJobTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         $loan->schedule->each(function (LoanRepayment $repayment) {
             self::assertEquals(0, $repayment->getFees());
@@ -383,14 +381,13 @@ class AutomatedLoanRepaymentJobTest extends TestCase
         $disbursed = Carbon::parse('Jan 11, 2017');
 
         $this->request->merge(
-            factory(Loan::class, 'staff')
-                ->states('approved', 'disbursed')
+            Loan::factory()->staff()->approved()->disbursed()
                 ->make([
                     'disbursed_at' => $disbursed,
                     'tenure_id'    => Tenure::firstOrCreate(['number_of_months' => 5])->id,
                     'amount'       => 6000,
                     'rate'         => 4.5,
-                    'client_id'    => factory(Client::class, 'individual')->create(['account_balance' => 1700])->id,
+                    'client_id'    => Client::factory()->individual()->create(['account_balance' => 1700])->id,
                     'fees'         => collect([
                         Fee::whereName(Fee::ADMINISTRATION)->first(), // upfront = 5%
                         Fee::whereName(Fee::DISBURSEMENT)->first(), // amortized fee = 5%
@@ -400,13 +397,13 @@ class AutomatedLoanRepaymentJobTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         $amortizedFeeOnRepayment = 0.05 * 6000 / 5;
         $adminFee = 0.05 * 6000;
         $arrangementFee = 0.05 * 6000;
 
-        $this->dispatch(new AutomatedLoanRepaymentJob($loan->schedule->first()->due_date));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($loan->schedule->first()->due_date));
 
         $firstRepayment = $loan->fresh()->schedule->first();
 
@@ -435,14 +432,13 @@ class AutomatedLoanRepaymentJobTest extends TestCase
         $disbursed = Carbon::parse('Jan 11, 2017');
 
         $this->request->merge(
-            factory(Loan::class, 'staff')
-                ->states('approved', 'disbursed')
+            Loan::factory()->staff()->approved()->disbursed()
                 ->make([
                     'disbursed_at' => $disbursed,
                     'tenure_id'    => Tenure::firstOrCreate(['number_of_months' => 5])->id,
                     'amount'       => 6000,
                     'rate'         => 4.5,
-                    'client_id'    => factory(Client::class, 'individual')->create(['account_balance' => 1600])->id,
+                    'client_id'    => Client::factory()->individual()->create(['account_balance' => 1600])->id,
                     'fees'         => collect([
                         Fee::whereName(Fee::ADMINISTRATION)->first(), // upfront = 5%
                         Fee::whereName(Fee::DISBURSEMENT)->first(), // amortized fee = 5%
@@ -452,13 +448,13 @@ class AutomatedLoanRepaymentJobTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         $disbursementFeeForRepayment = (5 / 100) * $loan->amount / $loan->tenure->number_of_months; // 60
         $arrangementFeeForRepayment = (7 / 100) * $loan->amount / $loan->tenure->number_of_months; // 84
         $amortizedFees = $disbursementFeeForRepayment + $arrangementFeeForRepayment;
 
-        $this->dispatch(new AutomatedLoanRepaymentJob($loan->schedule->first()->due_date));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($loan->schedule->first()->due_date));
 
         $loan = $loan->fresh('schedule');
 
@@ -470,7 +466,7 @@ class AutomatedLoanRepaymentJobTest extends TestCase
         self::assertEquals($amortizedFees, $firstRepayment->fees);
         self::assertEquals(130, $firstRepayment->getPaidFees(false));
         self::assertEquals(60, $disbursementFeeForRepayment);
-        self::assertEquals(84, $arrangementFeeForRepayment);
+        self::assertEqualsWithDelta(84, $arrangementFeeForRepayment, 0.01);
 
         // check corresponding ledger entries
         $entries = LedgerEntry::all();
@@ -485,7 +481,7 @@ class AutomatedLoanRepaymentJobTest extends TestCase
         // let's credit this Client's account and continue with repayment
         $loan->client->update(['account_balance' => 2000]);
 
-        $this->dispatch(new AutomatedLoanRepaymentJob($firstRepayment->due_date));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($firstRepayment->due_date));
 
         $entries = LedgerEntry::all();
 
@@ -501,14 +497,13 @@ class AutomatedLoanRepaymentJobTest extends TestCase
         $disbursed = Carbon::parse('Jan 11, 2017');
 
         $this->request->merge(
-            factory(Loan::class, 'staff')
-                ->states('approved', 'disbursed')
+            Loan::factory()->staff()->approved()->disbursed()
                 ->make([
                     'disbursed_at' => $disbursed,
                     'tenure_id'    => Tenure::firstOrCreate(['number_of_months' => 5])->id,
                     'amount'       => 6000,
                     'rate'         => 4.5,
-                    'client_id'    => factory(Client::class, 'individual')->create(['account_balance' => 50])->id,
+                    'client_id'    => Client::factory()->individual()->create(['account_balance' => 50])->id,
                     'fees'         => collect([
                         Fee::whereName(Fee::ADMINISTRATION)->first(), // upfront = 5%
                         Fee::whereName(Fee::DISBURSEMENT)->first(), // amortized fee = 5%
@@ -518,9 +513,9 @@ class AutomatedLoanRepaymentJobTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
-        $this->dispatch(new AutomatedLoanRepaymentJob($loan->schedule->first()->due_date));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($loan->schedule->first()->due_date));
 
         $loan = $loan->fresh('schedule');
 
@@ -541,7 +536,7 @@ class AutomatedLoanRepaymentJobTest extends TestCase
         // let's credit this Client's account and continue with repayment
         $loan->client->update(['account_balance' => 2000]);
 
-        $this->dispatch(new AutomatedLoanRepaymentJob($firstRepayment->due_date));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($firstRepayment->due_date));
 
         $entries = LedgerEntry::all();
 
@@ -561,14 +556,13 @@ class AutomatedLoanRepaymentJobTest extends TestCase
         $disbursed = Carbon::parse('Jan 11, 2017');
 
         $this->request->merge(
-            factory(Loan::class, 'staff')
-                ->states('approved', 'disbursed')
+            Loan::factory()->staff()->approved()->disbursed()
                 ->make([
                     'disbursed_at' => $disbursed,
                     'tenure_id'    => Tenure::firstOrCreate(['number_of_months' => 5])->id,
                     'amount'       => 6000,
                     'rate'         => 4.5,
-                    'client_id'    => factory(Client::class, 'individual')->create(['account_balance' => 1200])->id,
+                    'client_id'    => Client::factory()->individual()->create(['account_balance' => 1200])->id,
                     'fees'         => collect([
                         Fee::whereName(Fee::ADMINISTRATION)->first(), // upfront = 5%
                         Fee::whereName(Fee::DISBURSEMENT)->first(), // amortized fee = 5%
@@ -578,9 +572,9 @@ class AutomatedLoanRepaymentJobTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
-        $this->dispatch(new AutomatedLoanRepaymentJob($loan->schedule->first()->due_date));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($loan->schedule->first()->due_date));
 
         $loan = $loan->fresh('schedule');
 
@@ -602,7 +596,7 @@ class AutomatedLoanRepaymentJobTest extends TestCase
         // let's credit this Client's account and continue with repayment
         $loan->client->update(['account_balance' => 2000]);
 
-        $this->dispatch(new AutomatedLoanRepaymentJob($firstRepayment->due_date));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($firstRepayment->due_date));
 
         $entries = LedgerEntry::all();
 
@@ -619,7 +613,7 @@ class AutomatedLoanRepaymentJobTest extends TestCase
         $this->setAuthenticatedUserForRequest();
 
         $this->request->merge(
-            factory(Loan::class, 'staff')
+            Loan::factory()->staff()
                 ->make([
                     'amount' => 10000,
                     'rate'   => 9,
@@ -631,7 +625,7 @@ class AutomatedLoanRepaymentJobTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         $disbursed_at = $approved_at = Carbon::today()->subWeekdays(24);
 
@@ -641,13 +635,13 @@ class AutomatedLoanRepaymentJobTest extends TestCase
 
         $loan->client->update(['account_balance' => 100]);
 
-        $this->dispatch(new AutomatedLoanRepaymentJob($loan->schedule->first()->due_date));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($loan->schedule->first()->due_date));
 
         $loan = $loan->fresh('schedule');
 
         self::assertEquals(LoanRepayment::PART_PAYMENT, $loan->schedule->first()->status);
 
-        $this->dispatch(new AutomatedLoanRepaymentJob($loan->schedule->first()->due_date));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($loan->schedule->first()->due_date));
 
         $loan = $loan->fresh();
 

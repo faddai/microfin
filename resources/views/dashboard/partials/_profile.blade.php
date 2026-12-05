@@ -14,7 +14,7 @@
 
     <div class="col-md-3 m-b">
         <small class="text-primary">Email Address</small>
-        <div class="font-bold">{{ $authUser->email or 'N/A'}}</div>
+        <div class="font-bold">{{ $authUser->email ?? 'N/A'}}</div>
     </div>
 
     <div class="col-md-3 m-b">

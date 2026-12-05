@@ -14,19 +14,19 @@ class GenerateCollateralReportJobTest extends TestCase
         $this->setAuthenticatedUserForRequest();
 
         $this->request->merge(
-            factory(Loan::class, 'staff')
+            Loan::factory()->staff()
                 ->make([
                     'amount'      => 10000,
                     'collaterals' => [
-                        factory(Collateral::class)->make(['label' => 'Car', 'market_value' => 42000])->toArray(),
+                        Collateral::factory()->make(['label' => 'Car', 'market_value' => 42000])->toArray(),
                     ],
                 ])
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
-        $report = $this->dispatch(new GenerateCollateralReportJob($this->request));
+        $report = $this->dispatchSync(new GenerateCollateralReportJob($this->request));
 
         $expected = collect();
 
@@ -75,20 +75,20 @@ class GenerateCollateralReportJobTest extends TestCase
         $disbursedAt = Carbon::today()->subMonth(3);
 
         $this->request->merge(
-            factory(Loan::class, 'staff')
+            Loan::factory()->staff()
                 ->make([
                     'amount'       => 10000,
                     'disbursed_at' => $disbursedAt,
                     'collaterals'  => [
-                        factory(Collateral::class)->make(['label' => 'Car', 'market_value' => 42000])->toArray(),
+                        Collateral::factory()->make(['label' => 'Car', 'market_value' => 42000])->toArray(),
                     ],
                 ])
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
-        $report = $this->dispatch(new GenerateCollateralReportJob($this->request));
+        $report = $this->dispatchSync(new GenerateCollateralReportJob($this->request));
 
         $expected = collect();
 

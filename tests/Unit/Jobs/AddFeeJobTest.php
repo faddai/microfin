@@ -19,7 +19,7 @@ class AddFeeJobTest extends TestCase
             'is_paid_upfront' => 1,
         ]);
 
-        $fee = $this->dispatch(new AddFeeJob($this->request));
+        $fee = $this->dispatchSync(new AddFeeJob($this->request));
 
         self::assertInstanceOf(Fee::class, $fee);
         self::assertTrue($fee->isPaidUpfront());
@@ -29,7 +29,7 @@ class AddFeeJobTest extends TestCase
 
     public function test_can_update_a_fee()
     {
-        $fee = factory(Fee::class)->create(['rate' => 1.4, 'is_paid_upfront' => 0]);
+        $fee = Fee::factory()->create(['rate' => 1.4, 'is_paid_upfront' => 0]);
 
         $this->request->merge([
             'rate'            => 4,
@@ -37,7 +37,7 @@ class AddFeeJobTest extends TestCase
             'type'            => Fee::PERCENTAGE,
         ]);
 
-        $fee = $this->dispatch(new AddFeeJob($this->request, $fee));
+        $fee = $this->dispatchSync(new AddFeeJob($this->request, $fee));
 
         self::assertEquals(4, $fee->rate);
         self::assertTrue($fee->is_paid_upfront);
@@ -46,20 +46,20 @@ class AddFeeJobTest extends TestCase
 
     public function test_can_update_a_fee_that_was_previously_paid_upfront_to_be_otherwise()
     {
-        $fee = factory(Fee::class)->create(['is_paid_upfront' => 1]);
+        $fee = Fee::factory()->create(['is_paid_upfront' => 1]);
 
         self::assertTrue($fee->isPaidUpfront());
 
-        $fee = $this->dispatch(new AddFeeJob($this->request, $fee));
+        $fee = $this->dispatchSync(new AddFeeJob($this->request, $fee));
 
         self::assertFalse($fee->isPaidUpfront());
     }
 
     public function test_can_add_fee_with_a_fixed_amount()
     {
-        $this->request->merge(factory(Fee::class)->make(['type' => Fee::FIXED, 'rate' => 2200])->toArray());
+        $this->request->merge(Fee::factory()->make(['type' => Fee::FIXED, 'rate' => 2200])->toArray());
 
-        $fee = $this->dispatch(new AddFeeJob($this->request));
+        $fee = $this->dispatchSync(new AddFeeJob($this->request));
 
         self::assertEquals(Fee::FIXED, $fee->type);
         self::assertEquals(2200, $fee->rate);

@@ -15,7 +15,7 @@ class EffectiveLoanDeductionsController extends Controller
         $endDate = Carbon::parse(request('endDate', Carbon::today()))->format('M d, Y');
 
         try {
-            $deductions = dispatch(new GetEffectiveLoanDeductionsJob($request));
+            $deductions = dispatch_sync(new GetEffectiveLoanDeductionsJob($request));
         } catch (\Exception $e) {
             logger()->error('Error whiles retrieving loan deductions', [$e]);
         }

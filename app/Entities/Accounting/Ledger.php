@@ -3,9 +3,17 @@
 namespace App\Entities\Accounting;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Ledger extends Model
 {
+    use HasFactory;
+
+    protected static function newFactory()
+    {
+        return \Database\Factories\Accounting\LedgerFactory::new();
+    }
+
     protected $fillable = ['category_id', 'name', 'code', 'is_bank_or_cash', 'is_left', 'is_right'];
 
     // @todo add ability to configure this ledger

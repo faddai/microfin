@@ -21,6 +21,6 @@ class RecordUserLastSuccessfulLogin implements ShouldQueue
      */
     public function handle(Login $event)
     {
-        $this->dispatch(new AddUserJob(new Request(['last_login' => Carbon::now()]), $event->user));
+        $this->dispatchSync(new AddUserJob(new Request(['last_login' => Carbon::now()]), $event->user));
     }
 }

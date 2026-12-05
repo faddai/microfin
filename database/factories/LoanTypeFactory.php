@@ -1,13 +1,18 @@
 <?php
-/**
- * Author: Francis Addai <me@faddai.com>
- * Date: 20/11/2016
- * Time: 12:52 AM.
- */
 
-/** @var \Illuminate\Database\Eloquent\Factory $factory */
-$factory->define(App\Entities\LoanType::class, function (Faker\Generator $faker) {
-    return [
-        'label' => $faker->name,
-    ];
-});
+namespace Database\Factories;
+
+use App\Entities\LoanType;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+class LoanTypeFactory extends Factory
+{
+    protected $model = LoanType::class;
+
+    public function definition()
+    {
+        return [
+            'label' => $this->faker->name,
+        ];
+    }
+}

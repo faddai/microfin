@@ -30,7 +30,7 @@ class DisburseLoanController extends Controller
     {
         $request->merge(['status' => 'disbursed']);
 
-        $loans = $this->dispatch(new LoanSearchJob($request));
+        $loans = $this->dispatchSync(new LoanSearchJob($request));
 
         return view('dashboard.loans.disbursed', compact('loans'));
     }

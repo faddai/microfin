@@ -11,7 +11,7 @@ class LoanProductsController extends Controller
     public function store(AddLoanProductFormRequest $request)
     {
         try {
-            $this->dispatch(new AddLoanProductJob($request));
+            $this->dispatchSync(new AddLoanProductJob($request));
         } catch (\Exception $exception) {
             logger()->error('Loan product could not be added.', compact('exception'));
 
@@ -28,7 +28,7 @@ class LoanProductsController extends Controller
     public function update(AddLoanProductFormRequest $request, LoanProduct $product)
     {
         try {
-            $this->dispatch(new AddLoanProductJob($request, $product));
+            $this->dispatchSync(new AddLoanProductJob($request, $product));
         } catch (\Exception $exception) {
             logger()->error('Loan product could not be updated.', compact('exception'));
 

@@ -18,7 +18,7 @@ class LoansControllerTest extends TestCase
 
     public function test_that_authenticated_users_can_see_loans()
     {
-        $this->actingAs(factory(User::class)->create())
+        $this->actingAs(User::factory()->create())
             ->get('loans')
             ->assertSeeText('Loan Applications');
     }

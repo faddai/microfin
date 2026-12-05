@@ -43,7 +43,7 @@ class PostAccruedReceivablesToLoanAccountStatementCommand extends Command
         }
 
         $loans->each(function (Loan $loan) {
-            $this->dispatch(new PostAccruedReceivablesToLoanAccountStatementJob($loan));
+            $this->dispatchSync(new PostAccruedReceivablesToLoanAccountStatementJob($loan));
         });
     }
 }

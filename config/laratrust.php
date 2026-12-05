@@ -11,102 +11,127 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Laratrust Role Model
+    | Use MorphMap in relationships between models
     |--------------------------------------------------------------------------
-    |
-    | This is the Role model used by Laratrust to create correct relations.  Update
-    | the role if it is in a different namespace.
-    |
     */
-    'role' => 'App\Entities\Role',
+    'use_morph_map' => false,
 
     /*
     |--------------------------------------------------------------------------
-    | Laratrust Roles Table
+    | Which permissions and role checker to use.
     |--------------------------------------------------------------------------
-    |
-    | This is the roles table used by Laratrust to save roles to the database.
-    |
     */
-    'roles_table' => 'roles',
+    'checker' => 'default',
 
     /*
     |--------------------------------------------------------------------------
-    | Laratrust Permission Model
+    | Cache
     |--------------------------------------------------------------------------
-    |
-    | This is the Permission model used by Laratrust to create correct relations.
-    | Update the permission if it is in a different namespace.
-    |
     */
-    'permission' => 'App\Entities\Permission',
+    'cache' => [
+        'enabled' => true,
+        'expiration_time' => 3600,
+    ],
 
     /*
     |--------------------------------------------------------------------------
-    | Laratrust Permissions Table
+    | Use teams feature in the package
+    |--------------------------------------------------------------------------
+    */
+    'use_teams' => false,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Strict check for roles/permissions inside teams
+    |--------------------------------------------------------------------------
+    */
+    'teams_strict_check' => false,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Laratrust User Models
+    |--------------------------------------------------------------------------
+    */
+    'user_models' => [
+        'users' => 'App\\Entities\\User',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Laratrust Models
+    |--------------------------------------------------------------------------
+    */
+    'models' => [
+        'role' => 'App\\Entities\\Role',
+        'permission' => 'App\\Entities\\Permission',
+        'team' => 'App\\Team',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Laratrust Tables
+    |--------------------------------------------------------------------------
+    */
+    'tables' => [
+        'roles' => 'roles',
+        'permissions' => 'permissions',
+        'teams' => 'teams',
+        'role_user' => 'role_user',
+        'permission_user' => 'permission_user',
+        'permission_role' => 'permission_role',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Laratrust Foreign Keys
+    |--------------------------------------------------------------------------
+    */
+    'foreign_keys' => [
+        'user' => 'user_id',
+        'role' => 'role_id',
+        'permission' => 'permission_id',
+        'team' => 'team_id',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Laratrust Middleware
+    |--------------------------------------------------------------------------
+    */
+    'middleware' => [
+        'register' => true,
+        'handling' => 'abort',
+        'handlers' => [
+            'abort' => [
+                'code' => 403,
+                'message' => 'User does not have any of the necessary access rights.',
+            ],
+            'redirect' => [
+                'url' => '/home',
+                'message' => [
+                    'key' => 'error',
+                    'content' => '',
+                ],
+            ],
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Laratrust Magic 'can' Method
+    |--------------------------------------------------------------------------
+    */
+    'magic_can_method_case' => 'kebab_case',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Register permissions as Laravel Gates
     |--------------------------------------------------------------------------
     |
-    | This is the permissions table used by Laratrust to save permissions to the
-    | database.
+    | The application checks permissions with $user->can('permission.name'),
+    | which goes through Laravel's Gate. Enable this so Laratrust answers
+    | those checks from the user's roles and permissions.
     |
     */
-    'permissions_table' => 'permissions',
-
-    /*
-    |--------------------------------------------------------------------------
-    | Laratrust permission_role Table
-    |--------------------------------------------------------------------------
-    |
-    | This is the permission_role table used by Laratrust to save relationship
-    | between permissions and roles to the database.
-    |
-    */
-    'permission_role_table' => 'permission_role',
-
-    /*
-    |--------------------------------------------------------------------------
-    | Laratrust role_user Table
-    |--------------------------------------------------------------------------
-    |
-    | This is the role_user table used by Laratrust to save assigned roles to the
-    | database.
-    |
-    */
-    'role_user_table' => 'role_user',
-
-    /*
-    |--------------------------------------------------------------------------
-    | User Foreign key on Laratrust's role_user Table (Pivot)
-    |--------------------------------------------------------------------------
-    */
-    'user_foreign_key' => 'user_id',
-
-    /*
-    |--------------------------------------------------------------------------
-    | Role Foreign key on Laratrust's role_user and permission_role Tables (Pivot)
-    |--------------------------------------------------------------------------
-    */
-    'role_foreign_key' => 'role_id',
-
-    /*
-    |--------------------------------------------------------------------------
-    | Permission Foreign key on Laratrust's permission_role Table (Pivot)
-    |--------------------------------------------------------------------------
-    */
-    'permission_foreign_key' => 'permission_id',
-
-    /*
-    |--------------------------------------------------------------------------
-    | Method to be called in the middleware return case
-    | Available: abort|redirect
-    |--------------------------------------------------------------------------
-    */
-    'middleware_handling' => 'abort',
-
-    /*
-    |--------------------------------------------------------------------------
-    | Parameter passed to the middleware_handling method
-    |--------------------------------------------------------------------------
-    */
-    'middleware_params' => '403',
+    'permissions_as_gates' => true,
 ];

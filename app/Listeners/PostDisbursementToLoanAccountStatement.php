@@ -23,7 +23,7 @@ class PostDisbursementToLoanAccountStatement
         DB::transaction(function () use ($event) {
             $loan = $event->loan;
 
-            $this->dispatch(new AddLoanStatementEntryJob(new Request([
+            $this->dispatchSync(new AddLoanStatementEntryJob(new Request([
                 'dr'         => $loan->amount,
                 'narration'  => 'Loan disbursed',
                 'value_date' => $loan->disbursed_at,
@@ -31,7 +31,7 @@ class PostDisbursementToLoanAccountStatement
             ]), $loan));
 
             // Post interest accrued to the loan statement for backdated loans
-            $loan->isBackdated() && $this->dispatch(new PostAccruedReceivablesToLoanAccountStatementJob($loan));
+            $loan->isBackdated() && $this->dispatchSync(new PostAccruedReceivablesToLoanAccountStatementJob($loan));
         });
     }
 }

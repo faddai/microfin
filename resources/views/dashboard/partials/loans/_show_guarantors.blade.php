@@ -25,13 +25,13 @@
                 @foreach($loan->guarantors as $guarantor)
                     <tr>
                         <td>{{ $loop->iteration }}</td>
-                        <td>{{ $guarantor->name or 'n/a' }}</td>
-                        <td>{{ $guarantor->relationship or 'n/a' }}</td>
-                        <td>{{ $guarantor->years_known or 'n/a' }}</td>
-                        <td>{{ $guarantor->personal_phone or 'n/a' }}</td>
-                        <td>{{ $guarantor->work_phone or 'n/a' }}</td>
-                        <td>{{ $guarantor->employer or 'n/a' }}</td>
-                        <td>{{ $guarantor->job_title or 'n/a' }}</td>
+                        <td>{{ $guarantor->name ?? 'n/a' }}</td>
+                        <td>{{ $guarantor->relationship ?? 'n/a' }}</td>
+                        <td>{{ $guarantor->years_known ?? 'n/a' }}</td>
+                        <td>{{ $guarantor->personal_phone ?? 'n/a' }}</td>
+                        <td>{{ $guarantor->work_phone ?? 'n/a' }}</td>
+                        <td>{{ $guarantor->employer ?? 'n/a' }}</td>
+                        <td>{{ $guarantor->job_title ?? 'n/a' }}</td>
                     </tr>
                 @endforeach
             @else

@@ -30,7 +30,7 @@ class ApproveLoanController extends Controller
     {
         $request->merge(['status' => Loan::APPROVED]);
 
-        $loans = dispatch(new LoanSearchJob($request));
+        $loans = dispatch_sync(new LoanSearchJob($request));
 
         return view('dashboard.loans.approved', compact('loans'));
     }

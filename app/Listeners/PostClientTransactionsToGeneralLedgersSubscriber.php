@@ -52,7 +52,7 @@ class PostClientTransactionsToGeneralLedgersSubscriber
         $request->merge($this->getTransactionDetails($event));
 
         // entries posted when there is a withdrawal
-        $this->dispatch(new AddLedgerTransactionJob($request));
+        $this->dispatchSync(new AddLedgerTransactionJob($request));
     }
 
     /**
@@ -82,7 +82,7 @@ class PostClientTransactionsToGeneralLedgersSubscriber
 
         $request->merge($this->getTransactionDetails($event));
 
-        $this->dispatch(new AddLedgerTransactionJob($request));
+        $this->dispatchSync(new AddLedgerTransactionJob($request));
     }
 
     /**

@@ -95,11 +95,11 @@ class AddClientJob
         switch ($clientType) {
             case 'individual':
                 $this->setIndividualClientName($client);
-                $clientable = dispatch_now(new AddIndividualClientJob($this->request, $client->clientable));
+                $clientable = dispatch_sync(new AddIndividualClientJob($this->request, $client->clientable));
                 break;
             case 'corporate':
                 $this->setCorporateClientName($client);
-                $clientable = dispatch_now(new AddCorporateClientJob($this->request, $client->clientable));
+                $clientable = dispatch_sync(new AddCorporateClientJob($this->request, $client->clientable));
                 break;
             default:
                 throw new BadRequestHttpException(

@@ -61,7 +61,7 @@ class ClientsController extends Controller
     public function store(Requests\AddClientFormRequest $request)
     {
         try {
-            $client = $this->dispatch(new AddClientJob($request));
+            $client = $this->dispatchSync(new AddClientJob($request));
 
             flash()->success('The Client has successfully been created');
 
@@ -105,7 +105,7 @@ class ClientsController extends Controller
     public function update(Requests\AddClientFormRequest $request, Client $client)
     {
         try {
-            $this->dispatch(new AddClientJob($request, $client));
+            $this->dispatchSync(new AddClientJob($request, $client));
         } catch (\Exception $e) {
             logger()->error('Updating client failed', ['error' => $e->getMessage()]);
 

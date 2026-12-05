@@ -9,11 +9,11 @@ class AddCollateralTest extends TestCase
 {
     public function test_add_a_single_collateral_to_a_loan()
     {
-        $loan = factory(Loan::class)->create();
+        $loan = Loan::factory()->create();
 
         $this->request->merge(['market_value' => 300, 'label' => 'Mobile Phone']);
 
-        $collateral = $this->dispatch(new AddCollateralJob($this->request, $loan));
+        $collateral = $this->dispatchSync(new AddCollateralJob($this->request, $loan));
 
         self::assertInstanceOf(Collateral::class, $collateral);
         self::assertEquals(300, $collateral->value());
@@ -23,13 +23,13 @@ class AddCollateralTest extends TestCase
 
     public function test_update_collateral()
     {
-        $loan = factory(Loan::class)->create();
+        $loan = Loan::factory()->create();
 
         $this->request->merge([
             'market_value' => 300, 'label' => 'Mobile Phone',
         ]);
 
-        $collateral = $this->dispatch(new AddCollateralJob($this->request, $loan));
+        $collateral = $this->dispatchSync(new AddCollateralJob($this->request, $loan));
 
         $this->request->merge([
             'collateral_id' => $collateral->id,
@@ -37,7 +37,7 @@ class AddCollateralTest extends TestCase
             'market_value'  => 600,
         ]);
 
-        $updatedCollateral = $this->dispatch(new AddCollateralJob($this->request, $loan));
+        $updatedCollateral = $this->dispatchSync(new AddCollateralJob($this->request, $loan));
 
         self::assertInstanceOf(Collateral::class, $updatedCollateral);
         self::assertEquals(600, $updatedCollateral->value());

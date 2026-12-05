@@ -10,6 +10,7 @@ namespace Setup;
 use App\Entities\Permission;
 use App\Entities\Role;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class RolesAndPermissionsTablesSeeder extends Seeder
 {
@@ -81,7 +82,7 @@ class RolesAndPermissionsTablesSeeder extends Seeder
 
         foreach ($rolesAndPermissions as $rolePermissions) {
             $role = Role::firstOrCreate([
-                'name'         => str_slug($rolePermissions['role']),
+                'name'         => Str::slug($rolePermissions['role']),
                 'display_name' => $rolePermissions['role'],
             ]);
 

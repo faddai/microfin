@@ -29,11 +29,10 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
 
         $dueDate = $disbursalDate->copy()->addWeekdays($repaymentPlan->number_of_days);
 
-        $client = factory(Client::class, 'individual')->create(['account_balance' => 100]);
+        $client = Client::factory()->individual()->create(['account_balance' => 100]);
 
         $this->request->merge(
-            factory(Loan::class, 'customer')
-                ->states('approved', 'disbursed')
+            Loan::factory()->customer()->approved()->disbursed()
                 ->make([
                     'disbursed_at'      => $disbursalDate,
                     'repayment_plan_id' => $repaymentPlan->id,
@@ -45,7 +44,7 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         $firstScheduledRepayment = $loan->schedule->first();
 
@@ -57,7 +56,7 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
         self::assertEquals(1200, $firstScheduledRepayment->principal);
 
         // do deductions
-        $this->dispatch(new AutomatedLoanRepaymentJob($dueDate));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($dueDate));
 
         $repayment = $loan->fresh()->schedule->first();
 
@@ -67,10 +66,10 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
 
         // deposit some money into Client's account
         $this->request->replace(
-            factory(ClientTransaction::class)->states('deposit')->make(['cr' => 2000])->toArray()
+            ClientTransaction::factory()->deposit()->make(['cr' => 2000])->toArray()
         );
 
-        $deposit = $this->dispatch(new AddClientDepositJob($this->request, $client));
+        $deposit = $this->dispatchSync(new AddClientDepositJob($this->request, $client));
 
         $loan = $loan->fresh('payments', 'schedule');
 
@@ -95,10 +94,9 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
 
         $dueDate = $disbursalDate->copy()->addWeekdays($repaymentPlan->number_of_days);
 
-        $client = factory(Client::class, 'individual')->create(['account_balance' => 100]);
+        $client = Client::factory()->individual()->create(['account_balance' => 100]);
 
-        $loan = factory(Loan::class, 'staff')
-            ->states('approved', 'disbursed')
+        $loan = Loan::factory()->staff()->approved()->disbursed()
             ->create([
                 'disbursed_at'      => $disbursalDate,
                 'repayment_plan_id' => $repaymentPlan->id,
@@ -108,13 +106,13 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
                 'client_id'         => $client->id,
             ]);
 
-        $scheduledRepayments = $this->dispatch(new GenerateLoanRepaymentScheduleJob($loan));
+        $scheduledRepayments = $this->dispatchSync(new GenerateLoanRepaymentScheduleJob($loan));
 
         // we expect 5 repayments to be made
         self::assertCount(5, $scheduledRepayments); // I = 270, P = 1200, A = 1470
 
         // do deductions
-        $this->dispatch(new AutomatedLoanRepaymentJob($dueDate));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($dueDate));
 
         $repayment = $loan->schedule->first();
 
@@ -124,10 +122,10 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
 
         // deposit some money into Client's account to pay part of outstanding repayment amount
         $this->request->merge(
-            factory(ClientTransaction::class)->states('deposit')->make(['cr' => 1300])->toArray()
+            ClientTransaction::factory()->deposit()->make(['cr' => 1300])->toArray()
         );
 
-        $this->dispatch(new AddClientDepositJob($this->request, $client));
+        $this->dispatchSync(new AddClientDepositJob($this->request, $client));
 
         $loan = $loan->fresh('payments');
 
@@ -142,7 +140,7 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
         // deposit some money into Client's account
         $this->request->merge(['cr' => 100]);
 
-        $this->dispatch(new AddClientDepositJob($this->request, $client));
+        $this->dispatchSync(new AddClientDepositJob($this->request, $client));
 
         $loan = $loan->fresh('payments');
 
@@ -164,10 +162,9 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
 
         $dueDate = $disbursalDate->copy()->addWeekdays($repaymentPlan->number_of_days);
 
-        $client = factory(Client::class, 'individual')->create(['account_balance' => 1200]);
+        $client = Client::factory()->individual()->create(['account_balance' => 1200]);
 
-        $loan = factory(Loan::class, 'staff')
-            ->states('approved', 'disbursed')
+        $loan = Loan::factory()->staff()->approved()->disbursed()
             ->create([
                 'disbursed_at'      => $disbursalDate,
                 'repayment_plan_id' => $repaymentPlan->id,
@@ -177,7 +174,7 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
                 'client_id'         => $client->id,
             ]);
 
-        $schedule = $this->dispatch(new GenerateLoanRepaymentScheduleJob($loan));
+        $schedule = $this->dispatchSync(new GenerateLoanRepaymentScheduleJob($loan));
 
         // we expect 5 repayments to be made
         self::assertCount(5, $schedule);
@@ -187,7 +184,7 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
         self::assertEquals(1200, $schedule->first()->getPrincipal(false)); // repayment principal = 1470 - (0.045 * 6000)
 
         // do deductions
-        $this->dispatch(new AutomatedLoanRepaymentJob($dueDate));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($dueDate));
 
         $repayment = $loan->schedule->first();
 
@@ -197,10 +194,10 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
 
         // deposit some money into Client's account
         $this->request->merge(
-            factory(ClientTransaction::class)->states('deposit')->make(['cr' => 400])->toArray()
+            ClientTransaction::factory()->deposit()->make(['cr' => 400])->toArray()
         );
 
-        $this->dispatch(new AddClientDepositJob($this->request, $client));
+        $this->dispatchSync(new AddClientDepositJob($this->request, $client));
 
         $loan = $loan->fresh('payments');
 
@@ -224,10 +221,9 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
 
         $dueDate = $disbursalDate->copy()->addWeekdays($repaymentPlan->number_of_days);
 
-        $client = factory(Client::class, 'individual')->create(['account_balance' => 1000]);
+        $client = Client::factory()->individual()->create(['account_balance' => 1000]);
 
-        $loan = factory(Loan::class, 'staff')
-            ->states('approved', 'disbursed')
+        $loan = Loan::factory()->staff()->approved()->disbursed()
             ->create([
                 'disbursed_at'      => $disbursalDate,
                 'repayment_plan_id' => $repaymentPlan->id,
@@ -237,10 +233,10 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
                 'client_id'         => $client->id,
             ]);
 
-        $this->dispatch(new GenerateLoanRepaymentScheduleJob($loan));
+        $this->dispatchSync(new GenerateLoanRepaymentScheduleJob($loan));
 
         // effect repayment
-        $this->dispatch(new AutomatedLoanRepaymentJob($dueDate));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($dueDate));
 
         $repayment = $loan->payments->first();
 
@@ -257,10 +253,10 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
         self::assertEquals(0.0, $loan->client->getAccountBalance(false));
 
         $this->request->replace(
-            factory(ClientTransaction::class)->states('deposit')->make(['cr' => 60])->toArray()
+            ClientTransaction::factory()->deposit()->make(['cr' => 60])->toArray()
         );
 
-        $this->dispatch(new AddClientDepositJob($this->request, $client));
+        $this->dispatchSync(new AddClientDepositJob($this->request, $client));
 
         self::assertEquals(0.0, $loan->client->getAccountBalance(false));
 
@@ -291,10 +287,9 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
 
         $dueDate = $disbursalDate->copy()->addWeekdays($repaymentPlan->number_of_days);
 
-        $client = factory(Client::class, 'individual')->create(['account_balance' => 50]);
+        $client = Client::factory()->individual()->create(['account_balance' => 50]);
 
-        $loan = factory(Loan::class, 'staff')
-            ->states('approved', 'disbursed')
+        $loan = Loan::factory()->staff()->approved()->disbursed()
             ->create([
                 'disbursed_at'      => $disbursalDate,
                 'repayment_plan_id' => $repaymentPlan->id,
@@ -304,10 +299,10 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
                 'client_id'         => $client->id,
             ]);
 
-        $this->dispatch(new GenerateLoanRepaymentScheduleJob($loan));
+        $this->dispatchSync(new GenerateLoanRepaymentScheduleJob($loan));
 
         // effect repayment
-        $this->dispatch(new AutomatedLoanRepaymentJob($dueDate));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($dueDate));
 
         $repayment = $loan->payments->first();
 
@@ -325,10 +320,10 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
 
         // Add a deposit for Client
         $this->request->replace(
-            factory(ClientTransaction::class)->states('deposit')->make(['cr' => 60])->toArray()
+            ClientTransaction::factory()->deposit()->make(['cr' => 60])->toArray()
         );
 
-        $this->dispatch(new AddClientDepositJob($this->request, $client));
+        $this->dispatchSync(new AddClientDepositJob($this->request, $client));
 
         self::assertEquals(0.0, $loan->client->getAccountBalance());
 
@@ -347,7 +342,7 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
          */
         $this->request->merge(['cr' => 960]);
 
-        $this->dispatch(new AddClientDepositJob($this->request, $client));
+        $this->dispatchSync(new AddClientDepositJob($this->request, $client));
 
         $loan = $loan->fresh();
 
@@ -361,23 +356,22 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
     {
         $this->setAuthenticatedUserForRequest();
 
-        $loan = factory(Loan::class, 'staff')
-            ->states('approved', 'disbursed')
+        $loan = Loan::factory()->staff()->approved()->disbursed()
             ->make([
                 'disbursed_at' => Carbon::parse('June 12, 2016'),
                 'tenure_id'    => Tenure::firstOrCreate(['number_of_months' => 3])->id,
                 'amount'       => 2000,
                 'rate'         => 3,
-                'client_id'    => factory(Client::class, 'individual')->create(['account_balance' => 1250])->id,
+                'client_id'    => Client::factory()->individual()->create(['account_balance' => 1250])->id,
             ]);
 
         $this->request->merge($loan->toArray());
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
-        self::assertEquals(726.67, $loan->schedule->first()->amount, '', 0.1);
+        self::assertEqualsWithDelta(726.67, $loan->schedule->first()->amount, 0.1);
         self::assertEquals(60, $loan->schedule->first()->interest);
-        self::assertEquals(666.67, $loan->schedule->first()->principal, '', 0.1);
+        self::assertEqualsWithDelta(666.67, $loan->schedule->first()->principal, 0.1);
 
         $this->artisan('microfin:recalibrate-missed-deductions');
 
@@ -392,7 +386,7 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
 
         self::assertEquals(LoanRepayment::PART_PAYMENT, $secondScheduledRepayment->status);
         self::assertEquals(60, $secondScheduledRepayment->paid_interest);
-        self::assertEquals(463.33, $secondScheduledRepayment->paid_principal, '', 0.01);
+        self::assertEqualsWithDelta(463.33, $secondScheduledRepayment->paid_principal, 0.01);
 
         $lastScheduledRepayment = $schedule->last();
 
@@ -408,53 +402,51 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
         $this->setAuthenticatedUserForRequest();
 
         // create 3 more running loans
-        factory(Loan::class, 'customer', 3)
-            ->states('approved', 'disbursed')
+        Loan::factory()->count(3)->customer()->approved()->disbursed()
             ->make()
             ->each(function (Loan $loan) {
                 // associate a client to the loan
                 $loan->fill([
                     'disbursed_at' => Carbon::today()->subMonths(random_int(1, 6)),
-                    'client_id'    => factory(Client::class, 'individual')->create(['account_balance' => 0])->id,
+                    'client_id'    => Client::factory()->individual()->create(['account_balance' => 0])->id,
                 ]);
 
                 $this->request->replace($loan->toArray());
 
-                $this->dispatch(new AddLoanJob($this->request));
+                $this->dispatchSync(new AddLoanJob($this->request));
             });
 
         $this->request->merge(
-            factory(Loan::class, 'staff')
-                ->states('approved', 'disbursed')
+            Loan::factory()->staff()->approved()->disbursed()
                 ->make([
                     'disbursed_at' => Carbon::parse('June 12, 2016'),
                     'tenure_id'    => Tenure::firstOrCreate(['number_of_months' => 3])->id,
                     'amount'       => 2000,
                     'rate'         => 3,
-                    'client_id'    => factory(Client::class, 'individual')->create(['account_balance' => 0])->id,
+                    'client_id'    => Client::factory()->individual()->create(['account_balance' => 0])->id,
                 ])
                 ->toArray()
         );
 
-        $this->dispatch(new AddLoanJob($this->request));
+        $this->dispatchSync(new AddLoanJob($this->request));
 
         // these are backdated loans, recalibrate
         $this->artisan('microfin:recalibrate-missed-deductions');
 
         // credit Client's account
         $this->request->replace(
-            factory(ClientTransaction::class)->states('deposit')->make(['cr' => 1250])->toArray()
+            ClientTransaction::factory()->deposit()->make(['cr' => 1250])->toArray()
         );
 
-        $this->dispatch(new AddClientDepositJob($this->request, Loan::all()->last()->client));
+        $this->dispatchSync(new AddClientDepositJob($this->request, Loan::all()->last()->client));
 
         $loan = Loan::all()->last();
 
         self::assertCount(4, Loan::running());
         self::assertEquals(2000, $loan->amount);
-        self::assertEquals(726.67, $loan->schedule->first()->getAmount(), '', 0.1);
+        self::assertEqualsWithDelta(726.67, $loan->schedule->first()->getAmount(), 0.1);
         self::assertEquals(60, $loan->schedule->first()->getPaidInterest(false));
-        self::assertEquals(666.67, $loan->schedule->first()->getPaidPrincipal(), '', 0.1);
+        self::assertEqualsWithDelta(666.67, $loan->schedule->first()->getPaidPrincipal(), 0.1);
         self::assertEquals(0, $loan->client->getAccountBalance(false));
     }
 
@@ -468,10 +460,9 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
 
         $dueDate = $disbursalDate->copy()->addWeekdays($repaymentPlan->number_of_days);
 
-        $client = factory(Client::class, 'individual')->create(['account_balance' => 0]);
+        $client = Client::factory()->individual()->create(['account_balance' => 0]);
 
-        $loan = factory(Loan::class, 'customer')
-            ->states('approved', 'disbursed')
+        $loan = Loan::factory()->customer()->approved()->disbursed()
             ->create([
                 'disbursed_at'      => $disbursalDate,
                 'repayment_plan_id' => $repaymentPlan->id,
@@ -481,14 +472,14 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
                 'client_id'         => $client->id,
             ]);
 
-        $schedule = $this->dispatch(new GenerateLoanRepaymentScheduleJob($loan));
+        $schedule = $this->dispatchSync(new GenerateLoanRepaymentScheduleJob($loan));
 
         // we expect 5 repayments to be made
         self::assertCount(5, $schedule);
         self::assertEquals($dueDate, $schedule->first()->due_date);
 
         // do deductions
-        $this->dispatch(new AutomatedLoanRepaymentJob($dueDate));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($dueDate));
 
         $repayments = $loan->schedule;
 
@@ -497,10 +488,10 @@ class DeductLoanRepaymentAfterClientDepositTransactionTest extends TestCase
 
         // deposit some money into Client's account
         $this->request->merge(
-            factory(ClientTransaction::class)->states('deposit')->make(['cr' => 2000])->toArray()
+            ClientTransaction::factory()->deposit()->make(['cr' => 2000])->toArray()
         );
 
-        $this->dispatch(new AddClientDepositJob($this->request, $client));
+        $this->dispatchSync(new AddClientDepositJob($this->request, $client));
 
         $loan = $loan->fresh('payments');
 

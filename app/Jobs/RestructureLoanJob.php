@@ -43,7 +43,7 @@ class RestructureLoanJob
     public function handle()
     {
         // create loan
-        $loanRestructure = $this->dispatch(new AddLoanJob($this->request));
+        $loanRestructure = $this->dispatchSync(new AddLoanJob($this->request));
 
         // update existing loan to flag it as restructured
         $this->originalLoan->forceFill([

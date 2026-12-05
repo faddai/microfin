@@ -16,14 +16,14 @@ class IncomeStatementController extends Controller
 {
     public function index(Request $request)
     {
-        $incomeStatement = $this->dispatch(new GenerateIncomeStatementReportJob($request));
+        $incomeStatement = $this->dispatchSync(new GenerateIncomeStatementReportJob($request));
 
         return view('dashboard.accounting.income_statement.index', compact('incomeStatement'));
     }
 
     public function download(Request $request)
     {
-        $incomeStatement = $this->dispatch(new GenerateIncomeStatementReportJob($request));
+        $incomeStatement = $this->dispatchSync(new GenerateIncomeStatementReportJob($request));
 
         $filename = vsprintf('income-statement-%s_%s.csv', [$incomeStatement->startDate, $incomeStatement->endDate]);
 

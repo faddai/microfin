@@ -16,7 +16,7 @@ class ClientWithdrawalsController extends Controller
     public function store(DepositFormRequest $request)
     {
         try {
-            $this->dispatch(new AddClientWithdrawalJob($request, Client::findOrFail($request->get('client_id'))));
+            $this->dispatchSync(new AddClientWithdrawalJob($request, Client::findOrFail($request->get('client_id'))));
         } catch (\Exception $exception) {
             logger()->error('Error occurred whiles saving withdrawal', compact('exception'));
 

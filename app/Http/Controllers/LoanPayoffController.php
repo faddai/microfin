@@ -13,7 +13,7 @@ class LoanPayoffController extends Controller
 {
     public function index(Request $request)
     {
-        $payoffs = $this->dispatch(new GetLoansAwaitingPayoffApproval($request));
+        $payoffs = $this->dispatchSync(new GetLoansAwaitingPayoffApproval($request));
 
         return view('dashboard.loans.payoff.index', compact('payoffs'));
     }
@@ -27,7 +27,7 @@ class LoanPayoffController extends Controller
     public function store(Request $request, Loan $loan)
     {
         try {
-            $this->dispatch(new AddLoanPayoffJob($request, $loan));
+            $this->dispatchSync(new AddLoanPayoffJob($request, $loan));
 
             flash()->success('Loan payoff request sent, pending approval');
         } catch (\Exception $exception) {
@@ -42,7 +42,7 @@ class LoanPayoffController extends Controller
     public function approve(Request $request, LoanPayoff $payoff)
     {
         try {
-            $this->dispatch(new ApproveLoanPayoffJob($request, $payoff));
+            $this->dispatchSync(new ApproveLoanPayoffJob($request, $payoff));
         } catch (\Exception $exception) {
             logger()->debug('Error occurred: ', compact('exception'));
 

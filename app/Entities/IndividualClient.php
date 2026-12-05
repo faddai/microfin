@@ -8,14 +8,24 @@
 namespace App\Entities;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class IndividualClient extends Model
 {
+    use HasFactory;
+
+    protected static function newFactory()
+    {
+        return \Database\Factories\IndividualClientFactory::new();
+    }
+
     protected $fillable = [
         'firstname', 'lastname', 'middlename', 'dob', 'gender', 'marital_status', 'spouse_name',
     ];
 
-    protected $dates = ['dob'];
+    protected $casts = [
+        'dob' => 'datetime',
+    ];
 
     public function getMorphClass()
     {

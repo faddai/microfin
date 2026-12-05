@@ -74,7 +74,7 @@ class AddLoanJob
             $this->addOrUpdateLoan();
 
             // generate repayment schedule
-            dispatch_now(new GenerateLoanRepaymentScheduleJob($this->loan));
+            dispatch_sync(new GenerateLoanRepaymentScheduleJob($this->loan));
 
             if ($this->sendEmailNotification) {
                 $this->isANewLoan && event(new LoanCreatedEvent($this->loan));
@@ -125,7 +125,7 @@ class AddLoanJob
         return collect($this->request->get('guarantors', []))->each(function ($guarantor) {
             $guarantorRequestData = new Request($guarantor);
 
-            return dispatch_now(new AddGuarantorJob($guarantorRequestData, $this->loan));
+            return dispatch_sync(new AddGuarantorJob($guarantorRequestData, $this->loan));
         });
     }
 
@@ -137,7 +137,7 @@ class AddLoanJob
         return collect($this->request->get('collaterals', []))->each(function ($collateral) {
             $collateralRequestData = new Request($collateral);
 
-            return dispatch_now(new AddCollateralJob($collateralRequestData, $this->loan));
+            return dispatch_sync(new AddCollateralJob($collateralRequestData, $this->loan));
         });
     }
 

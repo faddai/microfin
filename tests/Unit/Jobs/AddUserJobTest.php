@@ -18,7 +18,7 @@ class AddUserJobTest extends TestCase
             'password' => 'secret',
         ]);
 
-        $user = $this->dispatch(new AddUserJob($this->request));
+        $user = $this->dispatchSync(new AddUserJob($this->request));
 
         self::assertInstanceOf(User::class, $user);
         Notification::assertSentTo($user, NewUserAccountCreatedNotification::class);
@@ -34,7 +34,7 @@ class AddUserJobTest extends TestCase
             'password' => 'secret',
         ]);
 
-        $user = $this->dispatch(new AddUserJob($this->request, null, false));
+        $user = $this->dispatchSync(new AddUserJob($this->request, null, false));
 
         self::assertInstanceOf(User::class, $user);
         Notification::assertNotSentTo($user, NewUserAccountCreatedNotification::class);
@@ -44,11 +44,11 @@ class AddUserJobTest extends TestCase
     {
         Notification::fake();
 
-        $user = factory(User::class)->create();
+        $user = User::factory()->create();
 
         $this->request->merge(['name' => 'Gentle Jack']);
 
-        $updatedUser = $this->dispatch(new AddUserJob($this->request, $user));
+        $updatedUser = $this->dispatchSync(new AddUserJob($this->request, $user));
 
         self::assertEquals('Gentle Jack', $updatedUser->name);
         Notification::assertNotSentTo($user, NewUserAccountCreatedNotification::class);
@@ -56,13 +56,13 @@ class AddUserJobTest extends TestCase
 
     public function test_user_can_be_suspended()
     {
-        $user = factory(User::class)->create();
+        $user = User::factory()->create();
 
         $this->request->merge(['is_active' => 0]);
 
         self::assertTrue($user->isActive());
 
-        $updatedUser = $this->dispatch(new AddUserJob($this->request, $user));
+        $updatedUser = $this->dispatchSync(new AddUserJob($this->request, $user));
 
         self::assertFalse($updatedUser->isActive());
     }

@@ -27,7 +27,7 @@ class DeductRepaymentForLoansWithMissedDeductionWindowJob
         $this->getRepayments(function (LoanRepayment $repayment) {
             return $repayment->isDue() && $repayment->status === null;
         })->each(function (LoanRepayment $repayment) {
-            $this->dispatch(new AutomatedLoanRepaymentJob($repayment->due_date));
+            $this->dispatchSync(new AutomatedLoanRepaymentJob($repayment->due_date));
         });
     }
 }

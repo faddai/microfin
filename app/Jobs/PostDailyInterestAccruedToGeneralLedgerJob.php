@@ -96,7 +96,7 @@ class PostDailyInterestAccruedToGeneralLedgerJob
 
         logger($narration, compact('dailyInterest', 'valueDate'));
 
-        return $this->dispatch(new AddLedgerTransactionJob(new Request([
+        return $this->dispatchSync(new AddLedgerTransactionJob(new Request([
             'branch_id' => $loan->createdBy->branch->id,
             'loan_id'   => $loan->id,
             'entries'   => [

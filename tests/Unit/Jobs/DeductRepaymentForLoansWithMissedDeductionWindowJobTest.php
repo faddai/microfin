@@ -29,10 +29,10 @@ class DeductRepaymentForLoansWithMissedDeductionWindowJobTest extends TestCase
 
         $dueDate = $disbursalDate->copy()->addWeekdays($repaymentPlan->number_of_days);
 
-        $client = factory(Client::class, 'individual')->create(['account_balance' => 3000]);
+        $client = Client::factory()->individual()->create(['account_balance' => 3000]);
 
-        $loan = factory(Loan::class)
-            ->states('approved', 'disbursed')
+        $loan = Loan::factory()
+            ->approved()->disbursed()
             ->create([
                 'disbursed_at'      => $disbursalDate,
                 'repayment_plan_id' => $repaymentPlan->id,
@@ -42,7 +42,7 @@ class DeductRepaymentForLoansWithMissedDeductionWindowJobTest extends TestCase
                 'client_id'         => $client->id,
             ]);
 
-        $schedule = $this->dispatch(new GenerateLoanRepaymentScheduleJob($loan));
+        $schedule = $this->dispatchSync(new GenerateLoanRepaymentScheduleJob($loan));
 
         // we expect 5 repayments to be made
         self::assertCount(5, $schedule);
@@ -52,7 +52,7 @@ class DeductRepaymentForLoansWithMissedDeductionWindowJobTest extends TestCase
             self::assertNull($repayment->status);
         });
 
-        $this->dispatch(new DeductRepaymentForLoansWithMissedDeductionWindowJob());
+        $this->dispatchSync(new DeductRepaymentForLoansWithMissedDeductionWindowJob());
 
         $loan = $loan->fresh('payments');
 
@@ -73,10 +73,9 @@ class DeductRepaymentForLoansWithMissedDeductionWindowJobTest extends TestCase
 
         $dueDate = $disbursalDate->copy()->addWeekdays($repaymentPlan->number_of_days);
 
-        $client = factory(Client::class, 'individual')->create(['account_balance' => 3000]);
+        $client = Client::factory()->individual()->create(['account_balance' => 3000]);
 
-        $loan = factory(Loan::class, 'customer')
-            ->states('approved', 'disbursed')
+        $loan = Loan::factory()->customer()->approved()->disbursed()
             ->create([
                 'disbursed_at'      => $disbursalDate,
                 'repayment_plan_id' => $repaymentPlan->id,
@@ -86,7 +85,7 @@ class DeductRepaymentForLoansWithMissedDeductionWindowJobTest extends TestCase
                 'client_id'         => $client->id,
             ]);
 
-        $schedule = $this->dispatch(new GenerateLoanRepaymentScheduleJob($loan));
+        $schedule = $this->dispatchSync(new GenerateLoanRepaymentScheduleJob($loan));
 
         // we expect 5 repayments to be made
         self::assertCount(5, $schedule);
@@ -97,14 +96,14 @@ class DeductRepaymentForLoansWithMissedDeductionWindowJobTest extends TestCase
 
         // deposit some money into Client's account
         $this->request->merge(
-            factory(ClientTransaction::class)
+            ClientTransaction::factory()
             ->make(['cr' => 1530, 'loan_id' => $loan->id])
             ->toArray()
         );
 
-        $this->dispatch(new AddClientDepositJob($this->request, $client));
+        $this->dispatchSync(new AddClientDepositJob($this->request, $client));
 
-        $this->dispatch(new DeductRepaymentForLoansWithMissedDeductionWindowJob());
+        $this->dispatchSync(new DeductRepaymentForLoansWithMissedDeductionWindowJob());
 
         // Client now has an account balance of 4530 which can fully repay the first 3 repayments
         $loan = $loan->fresh('payments');
@@ -136,7 +135,7 @@ class DeductRepaymentForLoansWithMissedDeductionWindowJobTest extends TestCase
          */
         $this->request->merge(['cr' => 150]);
 
-        $this->dispatch(new AddClientDepositJob($this->request, $client));
+        $this->dispatchSync(new AddClientDepositJob($this->request, $client));
 
         $loan = $loan->fresh('payments', 'schedule');
 
@@ -159,7 +158,7 @@ class DeductRepaymentForLoansWithMissedDeductionWindowJobTest extends TestCase
          */
         $this->request->merge(['cr' => 3000]);
 
-        $this->dispatch(new AddClientDepositJob($this->request, $client));
+        $this->dispatchSync(new AddClientDepositJob($this->request, $client));
 
         $loan = $loan->fresh('payments', 'client');
 
@@ -172,9 +171,9 @@ class DeductRepaymentForLoansWithMissedDeductionWindowJobTest extends TestCase
         $this->setAuthenticatedUserForRequest();
 
         $this->request->merge(
-            factory(Loan::class, 'customer')
+            Loan::factory()->customer()
                 ->make([
-                    'client_id' => factory(Client::class, 'individual')->create(['account_balance' => 0])->id,
+                    'client_id' => Client::factory()->individual()->create(['account_balance' => 0])->id,
                     'amount'    => 38000,
                     'tenure_id' => Tenure::whereNumberOfMonths(60)->first()->id,
                     'rate'      => 3.84,
@@ -182,9 +181,9 @@ class DeductRepaymentForLoansWithMissedDeductionWindowJobTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
-        self::assertEquals(2092.53, $loan->schedule->first()->amount, '', 0.1);
+        self::assertEqualsWithDelta(2092.53, $loan->schedule->first()->amount, 0.1);
 
         $this->request->replace([
             'approved_at'  => Carbon::parse('September 9, 2015'),
@@ -195,12 +194,12 @@ class DeductRepaymentForLoansWithMissedDeductionWindowJobTest extends TestCase
 
         // withdraw loan amount for the Client
         $this->request->replace(
-            factory(ClientTransaction::class)
+            ClientTransaction::factory()
                 ->make(['dr' => $loan->client->getAccountBalance(false)])
                 ->toArray()
         );
 
-        $this->dispatch(new AddClientWithdrawalJob($this->request, $loan->client));
+        $this->dispatchSync(new AddClientWithdrawalJob($this->request, $loan->client));
 
         $this->artisan('microfin:recalibrate-missed-deductions');
 
@@ -213,8 +212,8 @@ class DeductRepaymentForLoansWithMissedDeductionWindowJobTest extends TestCase
         });
 
         // make a deposit for Client
-        $this->request->replace(factory(ClientTransaction::class)->states('deposit')->make(['cr' => 23870])->toArray());
-        $this->dispatch(new AddClientDepositJob($this->request, $loan->client));
+        $this->request->replace(ClientTransaction::factory()->deposit()->make(['cr' => 23870])->toArray());
+        $this->dispatchSync(new AddClientDepositJob($this->request, $loan->client));
 
         $loan = $loan->fresh();
 
@@ -228,7 +227,7 @@ class DeductRepaymentForLoansWithMissedDeductionWindowJobTest extends TestCase
             }
         });
 
-        self::assertEquals(23870, $loan->getAmountPaid(false), '', 0.1);
+        self::assertEqualsWithDelta(23870, $loan->getAmountPaid(false), 0.1);
         self::assertEquals(0, $loan->client->getAccountBalance());
     }
 }

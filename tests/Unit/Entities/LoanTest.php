@@ -22,17 +22,16 @@ class LoanTest extends TestCase
 {
     public function test_get_amount_paid_out_of_total_loan_amount()
     {
-        $loan = factory(Loan::class, 'customer')
-            ->states('approved', 'disbursed')
+        $loan = Loan::factory()->customer()->approved()->disbursed()
             ->create([
                 'disbursed_at' => Carbon::parse('June 6 2016'),
                 'amount'       => 3000,
                 'rate'         => 5,
                 'tenure_id'    => Tenure::firstOrCreate(['number_of_months' => 3])->id,
-                'client_id'    => factory(Client::class, 'individual')->create(['account_balance' => 1160])->id,
+                'client_id'    => Client::factory()->individual()->create(['account_balance' => 1160])->id,
             ]);
 
-        $this->dispatch(new GenerateLoanRepaymentScheduleJob($loan));
+        $this->dispatchSync(new GenerateLoanRepaymentScheduleJob($loan));
 
         self::assertCount(3, $loan->schedule);
 
@@ -52,14 +51,14 @@ class LoanTest extends TestCase
 
         $createdAt = Carbon::today();
 
-        factory(Loan::class, 3)
+        Loan::factory()->count(3)
             ->make()
             ->each(function (Loan $loan) use ($createdAt) {
                 $loan->forceFill(['created_at' => $createdAt]);
 
                 $this->request->replace($loan->toArray());
 
-                $this->dispatch(new AddLoanJob($this->request));
+                $this->dispatchSync(new AddLoanJob($this->request));
             });
 
         $this->request->replace([
@@ -68,7 +67,7 @@ class LoanTest extends TestCase
             'endDate'   => $createdAt,
         ]);
 
-        $loans = $this->dispatch(new LoanSearchJob($this->request));
+        $loans = $this->dispatchSync(new LoanSearchJob($this->request));
 
         self::assertCount(3, $loans);
 
@@ -81,16 +80,16 @@ class LoanTest extends TestCase
     {
         $this->setAuthenticatedUserForRequest();
 
-        $loans = factory(Loan::class, 3)->make()->each(function (Loan $loan) {
+        $loans = Loan::factory()->count(3)->make()->each(function (Loan $loan) {
             $this->request->replace($loan->toArray());
 
-            return $this->dispatch(new AddLoanJob($this->request));
+            return $this->dispatchSync(new AddLoanJob($this->request));
         });
 
         $loans->each(function (Loan $loan) {
             $this->request->merge(['approved_at' => Carbon::today()]);
 
-            return $this->dispatch(new ApproveLoanJob($this->request, $loan));
+            return $this->dispatchSync(new ApproveLoanJob($this->request, $loan));
         });
 
         $this->request->replace([
@@ -99,7 +98,7 @@ class LoanTest extends TestCase
             'endDate'   => Carbon::today(),
         ]);
 
-        $approvedLoans = $this->dispatch(new LoanSearchJob($this->request));
+        $approvedLoans = $this->dispatchSync(new LoanSearchJob($this->request));
 
         self::assertCount(3, $approvedLoans);
 
@@ -116,18 +115,18 @@ class LoanTest extends TestCase
 
         $createdAt = Carbon::today();
 
-        $loans = factory(Loan::class, 3)->make()->each(function (Loan $loan) use ($createdAt) {
+        $loans = Loan::factory()->count(3)->make()->each(function (Loan $loan) use ($createdAt) {
             $loan->forceFill(['created_at' => $createdAt]);
 
             $this->request->replace($loan->toArray());
 
-            return $this->dispatch(new AddLoanJob($this->request));
+            return $this->dispatchSync(new AddLoanJob($this->request));
         });
 
         $loans->each(function (Loan $loan) use ($createdAt) {
             $this->request->merge(['approved_at' => $createdAt]);
 
-            return $this->dispatch(new ApproveLoanJob($this->request, $loan));
+            return $this->dispatchSync(new ApproveLoanJob($this->request, $loan));
         });
 
         $this->request->replace([
@@ -136,11 +135,11 @@ class LoanTest extends TestCase
             'endDate'   => $createdAt,
         ]);
 
-        $approvedLoans = $this->dispatch(new LoanSearchJob($this->request));
+        $approvedLoans = $this->dispatchSync(new LoanSearchJob($this->request));
 
         $disbursedLoans = $approvedLoans->each(function (Loan $loan, $_) {
             if ($_ < 2) {
-                return $this->dispatch(new DisburseLoanJob($this->request, $loan));
+                return $this->dispatchSync(new DisburseLoanJob($this->request, $loan));
             }
 
             return $loan;
@@ -162,7 +161,7 @@ class LoanTest extends TestCase
         $this->setAuthenticatedUserForRequest();
 
         $this->request->merge(
-            factory(Loan::class, 'staff')
+            Loan::factory()->staff()
                 ->make([
                     'rate'      => 0,
                     'amount'    => 22993.54,
@@ -171,13 +170,13 @@ class LoanTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertInstanceOf(Loan::class, $loan);
         self::assertEquals(Loan::STRAIGHT_LINE_STRATEGY, $loan->interest_calculation_strategy);
         self::assertEquals(0, $loan->rate);
         self::assertEquals(0, $loan->getMonthlyRateInPercentage());
-        self::assertEquals(7664.51, $loan->schedule->first()->amount, '', 0.1);
+        self::assertEqualsWithDelta(7664.51, $loan->schedule->first()->amount, 0.1);
     }
 
     public function test_can_create_a_loan_with_a_zero_rate_using_reducing_balance_strategy()
@@ -185,7 +184,7 @@ class LoanTest extends TestCase
         $this->setAuthenticatedUserForRequest();
 
         $this->request->merge(
-            factory(Loan::class, 'staff')
+            Loan::factory()->staff()
                 ->make([
                     'rate'                          => 0,
                     'amount'                        => 22993.54,
@@ -195,7 +194,7 @@ class LoanTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertInstanceOf(Loan::class, $loan);
         self::assertEquals(Loan::REDUCING_BALANCE_STRATEGY, $loan->interest_calculation_strategy);
@@ -211,7 +210,7 @@ class LoanTest extends TestCase
         $disbursed_at = $approved_at = Carbon::today()->subWeekdays(24 * 5);
 
         $this->request->merge(
-            factory(Loan::class, 'staff')
+            Loan::factory()->staff()
                 ->make([
                     'amount'    => 10000,
                     'rate'      => 9,
@@ -220,7 +219,7 @@ class LoanTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         $this->request->replace(compact('approved_at', 'disbursed_at'));
 
@@ -253,7 +252,7 @@ class LoanTest extends TestCase
         $columns = ['id', 'rate', 'is_paid_upfront'];
 
         $this->request->merge(
-            factory(Loan::class, 'staff')
+            Loan::factory()->staff()
                 ->make([
                     'amount'    => 10000,
                     'rate'      => 9,
@@ -266,7 +265,7 @@ class LoanTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         $this->request->replace(compact('approved_at', 'disbursed_at'));
 

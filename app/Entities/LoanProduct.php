@@ -4,9 +4,17 @@ namespace App\Entities;
 
 use App\Entities\Accounting\Ledger;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class LoanProduct extends Model
 {
+    use HasFactory;
+
+    protected static function newFactory()
+    {
+        return \Database\Factories\LoanProductFactory::new();
+    }
+
     protected $fillable = ['name', 'description', 'min_loan_amount', 'max_loan_amount', 'code',
         // ledgers for receiving principal and interest
         'principal_ledger_id', 'interest_ledger_id', 'interest_income_ledger_id',

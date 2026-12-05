@@ -10,9 +10,9 @@ class AddLedgerJobTest extends TestCase
 {
     public function test_can_add_an_account()
     {
-        $this->request->merge(factory(Ledger::class)->make(['name' => 'Staff salaries'])->toArray());
+        $this->request->merge(Ledger::factory()->make(['name' => 'Staff salaries'])->toArray());
 
-        $ledger = $this->dispatch(new AddLedgerJob($this->request));
+        $ledger = $this->dispatchSync(new AddLedgerJob($this->request));
 
         self::assertInstanceOf(Ledger::class, $ledger);
         self::assertEquals('Staff salaries', $ledger->name);
@@ -26,10 +26,10 @@ class AddLedgerJobTest extends TestCase
         self::assertEquals(1001, $shareCapitalLedgerCategory->ledgers->first()->code);
 
         $this->request->merge(
-            factory(Ledger::class)->make(['category_id' => $shareCapitalLedgerCategory->id])->toArray()
+            Ledger::factory()->make(['category_id' => $shareCapitalLedgerCategory->id])->toArray()
         );
 
-        $ledger = $this->dispatch(new AddLedgerJob($this->request));
+        $ledger = $this->dispatchSync(new AddLedgerJob($this->request));
 
         $shareCapitalLedgerCategory->load('ledgers');
 
@@ -37,25 +37,23 @@ class AddLedgerJobTest extends TestCase
         self::assertEquals($shareCapitalLedgerCategory->id, $ledger->category->id);
     }
 
-    /**
-     * @expectedException \Exception
-     */
-    public function test_can_throw_an_error_if_no_ledger_category_is_provided()
+        public function test_can_throw_an_error_if_no_ledger_category_is_provided()
     {
+        $this->expectException(\Exception::class);
         $this->request->merge(['name' => 'Salaries']);
 
-        $this->dispatch(new AddLedgerJob($this->request));
+        $this->dispatchSync(new AddLedgerJob($this->request));
     }
 
     public function test_can_update_an_existing_ledger()
     {
-        $ledger = factory(Ledger::class)->create(['name' => 'Salaries']);
+        $ledger = Ledger::factory()->create(['name' => 'Salaries']);
 
         $this->request->merge(['name' => 'Employee welfare - Lusaka']);
 
         self::assertEquals('Salaries', $ledger->name);
 
-        $this->dispatch(new AddLedgerJob($this->request, $ledger));
+        $this->dispatchSync(new AddLedgerJob($this->request, $ledger));
 
         self::assertEquals('Employee welfare - Lusaka', $ledger->name);
         self::assertEquals($ledger->category->id, $ledger->category->id);
@@ -65,11 +63,11 @@ class AddLedgerJobTest extends TestCase
     {
         $this->request->merge(['name' => 'Bank Drafts']);
 
-        $category = $this->dispatch(new AddLedgerCategoryJob($this->request));
+        $category = $this->dispatchSync(new AddLedgerCategoryJob($this->request));
 
         $this->request->replace(['name' => 'Allowance for MD', 'category_id' => $category->id]);
 
-        $ledger = $this->dispatch(new AddLedgerJob($this->request));
+        $ledger = $this->dispatchSync(new AddLedgerJob($this->request));
 
         self::assertEquals(9, $category->id);
         self::assertEquals(9001, $ledger->code);
@@ -77,19 +75,17 @@ class AddLedgerJobTest extends TestCase
         // create another ledger just to be sure
         $this->request->merge(['name' => faker()->name]);
 
-        $ledger = $this->dispatch(new AddLedgerJob($this->request));
+        $ledger = $this->dispatchSync(new AddLedgerJob($this->request));
 
         self::assertEquals(9002, $ledger->code);
     }
 
-    /**
-     * @expectedException Illuminate\Database\Eloquent\ModelNotFoundException
-     */
-    public function test_cannot_add_a_ledger_with_a_non_existant_category()
+        public function test_cannot_add_a_ledger_with_a_non_existant_category()
     {
+        $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
         $this->request->merge(['name' => faker()->name, 'category_id' => 90]);
 
-        $this->dispatch(new AddLedgerJob($this->request));
+        $this->dispatchSync(new AddLedgerJob($this->request));
     }
 
     public function test_can_indicate_whether_a_ledger_has_debit_or_credit_balance()

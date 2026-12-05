@@ -8,8 +8,16 @@
 namespace App\Entities;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Country extends Model
 {
+    use HasFactory;
+
+    protected static function newFactory()
+    {
+        return \Database\Factories\CountryFactory::new();
+    }
+
     protected $fillable = ['name', 'alpha_2_code', 'alpha_3_code', 'nationality'];
 }

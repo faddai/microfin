@@ -31,7 +31,7 @@ class DeductRepaymentForLoansWithMissedDeductionWindowCommand extends Command
      */
     public function handle()
     {
-        $this->dispatch(new DeductRepaymentForLoansWithMissedDeductionWindowJob());
+        $this->dispatchSync(new DeductRepaymentForLoansWithMissedDeductionWindowJob());
 
         $this->info('Deductions have finished processing');
     }

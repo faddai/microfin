@@ -7,7 +7,7 @@ use Tests\TestCase;
 
 class AddGuarantorJobTest extends TestCase
 {
-    public function setUp()
+    public function setUp(): void
     {
         parent::setUp();
 
@@ -16,31 +16,29 @@ class AddGuarantorJobTest extends TestCase
 
     public function test_add_guarantor()
     {
-        $loan = factory(Loan::class)->create();
+        $loan = Loan::factory()->create();
 
-        $guarantor = $this->dispatch(new AddGuarantorJob($this->request, $loan));
+        $guarantor = $this->dispatchSync(new AddGuarantorJob($this->request, $loan));
 
         self::assertInstanceOf(Guarantor::class, $guarantor);
         self::assertEquals($this->request->name, $guarantor->name);
     }
 
-    /**
-     * @expectedException Symfony\Component\HttpKernel\Exception\BadRequestHttpException
-     */
-    public function test_should_fail_to_add_guarantor()
+        public function test_should_fail_to_add_guarantor()
     {
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\BadRequestHttpException::class);
         $this->request->replace(['name' => '']);
 
-        $loan = factory(Loan::class)->create();
+        $loan = Loan::factory()->create();
 
-        $this->dispatch(new AddGuarantorJob($this->request, $loan));
+        $this->dispatchSync(new AddGuarantorJob($this->request, $loan));
     }
 
     public function test_update_guarantor()
     {
-        $loan = factory(Loan::class)->create();
+        $loan = Loan::factory()->create();
 
-        $guarantor = $this->dispatch(new AddGuarantorJob($this->request, $loan));
+        $guarantor = $this->dispatchSync(new AddGuarantorJob($this->request, $loan));
 
         self::assertInstanceOf(Guarantor::class, $guarantor);
         self::assertEquals($this->request->name, $guarantor->name);
@@ -51,7 +49,7 @@ class AddGuarantorJobTest extends TestCase
             'job_title'    => 'Web Developer',
         ]);
 
-        $updatedGuarantor = $this->dispatch(new AddGuarantorJob($this->request, $loan));
+        $updatedGuarantor = $this->dispatchSync(new AddGuarantorJob($this->request, $loan));
 
         self::assertInstanceOf(Guarantor::class, $updatedGuarantor);
         self::assertEquals('Web Developer', $updatedGuarantor->job_title);

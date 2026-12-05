@@ -12,11 +12,11 @@ class LoanSearchJobTest extends TestCase
     public function test_can_search_for_pending_loans_created_today()
     {
         // create loans her
-        factory(Loan::class, 'customer')->create();
+        Loan::factory()->customer()->create();
 
         $this->request->merge(['status' => Loan::PENDING]);
 
-        $loans = $this->dispatch(new LoanSearchJob($this->request));
+        $loans = $this->dispatchSync(new LoanSearchJob($this->request));
 
         self::assertEquals(1, $loans->total());
     }
@@ -25,7 +25,7 @@ class LoanSearchJobTest extends TestCase
     {
         $creditOfficer = $this->createUserWithARole(Role::CREDIT_OFFICER, 1, ['name' => 'Francis Addai']);
 
-        factory(Loan::class, 5, 'customer')
+        Loan::factory()->count(5, 'customer')
             ->create()
             ->each(function (Loan $loan, $i) use ($creditOfficer) {
                 if ($i > 2) {
@@ -40,7 +40,7 @@ class LoanSearchJobTest extends TestCase
             'endDate'        => Loan::first()->created_at,
         ]);
 
-        $loans = $this->dispatch(new LoanSearchJob($this->request));
+        $loans = $this->dispatchSync(new LoanSearchJob($this->request));
 
         self::assertEquals(2, $loans->total());
     }
@@ -51,13 +51,13 @@ class LoanSearchJobTest extends TestCase
 
         $creditOfficer = $this->createUserWithARole(Role::CREDIT_OFFICER, 1, ['name' => 'Francis Addai']);
 
-        factory(Loan::class, 5)
+        Loan::factory()->count(5)
             ->create()
             ->each(function (Loan $loan, $i) use ($creditOfficer) {
                 if ($i > 2) {
                     $loan->update(['credit_officer' => $creditOfficer->id]);
 
-                    $this->dispatch(new ApproveLoanJob($this->request, $loan));
+                    $this->dispatchSync(new ApproveLoanJob($this->request, $loan));
                 }
             });
 
@@ -68,7 +68,7 @@ class LoanSearchJobTest extends TestCase
             'endDate'        => Loan::first()->created_at,
         ]);
 
-        $loans = $this->dispatch(new LoanSearchJob($this->request));
+        $loans = $this->dispatchSync(new LoanSearchJob($this->request));
 
         self::assertEquals(2, $loans->total());
     }
@@ -79,25 +79,25 @@ class LoanSearchJobTest extends TestCase
 
         collect($clientAccountNumbers)
             ->each(function (int $accountNumber) {
-                $client = factory(Client::class, 'individual')->create(['account_number' => $accountNumber]);
+                $client = Client::factory()->individual()->create(['account_number' => $accountNumber]);
 
 //                // assign the last loan to the last but one Client so he ends up with 2 loans
 //                if ($i === 4) {
 //                    $client = Client::find(3);
 //                }
 //
-                factory(Loan::class)->create(['client_id' => $client->id]);
+                Loan::factory()->create(['client_id' => $client->id]);
             });
 
         $this->request->merge(['term' => '113001901']);
 
-        $loans = $this->dispatch(new LoanSearchJob($this->request));
+        $loans = $this->dispatchSync(new LoanSearchJob($this->request));
 
         self::assertEquals(1, $loans->total());
 
         $this->request->merge(['term' => '110012901']);
 
-        $loans = $this->dispatch(new LoanSearchJob($this->request));
+        $loans = $this->dispatchSync(new LoanSearchJob($this->request));
 
         self::assertEquals(1, $loans->total());
     }
@@ -108,18 +108,18 @@ class LoanSearchJobTest extends TestCase
 
         collect($clients)
             ->each(function (string $clientName) {
-                $client = factory(Client::class, 'individual')->create();
+                $client = Client::factory()->individual()->create();
 
                 list($firstname, $lastname) = explode(' ', $clientName);
 
                 $client->clientable()->update(compact('firstname', 'lastname'));
 
-                factory(Loan::class)->create(['client_id' => $client->id]);
+                Loan::factory()->create(['client_id' => $client->id]);
             });
 
         $this->request->merge(['term' => 'obed']);
 
-        $loans = $this->dispatch(new LoanSearchJob($this->request));
+        $loans = $this->dispatchSync(new LoanSearchJob($this->request));
 
         self::assertEquals(1, $loans->total());
     }

@@ -284,6 +284,6 @@ class GenerateCrbMonthlyReportJob implements ReportsInterface
             $this->request->get('date')->format('M-Y')
         );
 
-        return $this->dispatch(new ExportDataToCsvJob($this->report, $filename));
+        return $this->dispatchSync(new ExportDataToCsvJob($this->report, $filename));
     }
 }

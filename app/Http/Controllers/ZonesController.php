@@ -19,7 +19,7 @@ class ZonesController extends Controller
     public function store(Request $request)
     {
         try {
-            $this->dispatch(new AddZoneJob($request));
+            $this->dispatchSync(new AddZoneJob($request));
         } catch (\Exception $e) {
             logger()->error('Zone could not be added', ['error' => $e->getMessage()]);
 
@@ -42,7 +42,7 @@ class ZonesController extends Controller
     public function update(AddZoneFormRequest $request, Zone $zone)
     {
         try {
-            $this->dispatch(new AddZoneJob($request, $zone));
+            $this->dispatchSync(new AddZoneJob($request, $zone));
         } catch (\Exception $e) {
             logger()->error('Zone could not be updated', ['error' => $e->getMessage()]);
 

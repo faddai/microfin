@@ -3,6 +3,7 @@
 namespace App\Jobs\Reports;
 
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class GetLoanReportListJob
 {
@@ -18,7 +19,7 @@ class GetLoanReportListJob
                 return array_key_exists('hide', $report) && app()->environment() !== 'local';
             })
             ->map(function (array $report) {
-                $report['url'] = route('reports.loans.show', ['report' => str_slug($report['title'])]);
+                $report['url'] = route('reports.loans.show', ['report' => Str::slug($report['title'])]);
 
                 return collect($report);
             });

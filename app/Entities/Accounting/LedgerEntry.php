@@ -4,9 +4,17 @@ namespace App\Entities\Accounting;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class LedgerEntry extends Model
 {
+    use HasFactory;
+
+    protected static function newFactory()
+    {
+        return \Database\Factories\Accounting\LedgerEntryFactory::new();
+    }
+
     protected $fillable = ['ledger_transaction_id', 'ledger_id', 'narration', 'cr', 'dr', 'created_at'];
 
     /**

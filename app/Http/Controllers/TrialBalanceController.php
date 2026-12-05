@@ -11,7 +11,7 @@ class TrialBalanceController extends Controller
 {
     public function index(Request $request)
     {
-        $ledgers = $this->dispatch(new GetTrialBalanceJob($request));
+        $ledgers = $this->dispatchSync(new GetTrialBalanceJob($request));
 
         return view('dashboard.accounting.ledgers.trial_balance', compact('ledgers'));
     }
@@ -31,7 +31,7 @@ class TrialBalanceController extends Controller
             'filename' => 'trial-balance-'.$today->format('d-m-Y'),
         ];
 
-        $trial = $this->dispatch(new GetTrialBalanceJob($request));
+        $trial = $this->dispatchSync(new GetTrialBalanceJob($request));
 
         $totalCr = 0;
         $totalDr = 0;

@@ -12,10 +12,10 @@ class UnapprovedLedgerTransaction extends Model
 
     protected $casts = [
         'entries' => 'collection',
+        'value_date' => 'datetime',
     ];
 
-    protected $dates = ['value_date'];
-
+    
     public function branch()
     {
         return $this->belongsTo(Branch::class);

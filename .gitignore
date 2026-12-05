@@ -9,4 +9,6 @@ Homestead.yaml
 *.sql
 public/libs
 coverage
-storage/debugbar
+storage/debugbar.phpunit.result.cache
+
+.phpunit.cache/

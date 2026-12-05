@@ -12,7 +12,7 @@ use Tests\TestCase;
 
 class AddClientDepositJobTest extends TestCase
 {
-    public function setUp()
+    public function setUp(): void
     {
         parent::setUp();
 
@@ -26,11 +26,11 @@ class AddClientDepositJobTest extends TestCase
         $this->setAuthenticatedUserForRequest();
 
         $this->request->merge(
-            factory(ClientTransaction::class)->make(['cr' => 800])->toArray()
+            ClientTransaction::factory()->make(['cr' => 800])->toArray()
         );
 
-        $deposit = $this->dispatch(new AddClientDepositJob(
-            $this->request, factory(Client::class, 'individual')->create(['account_balance' => 200]))
+        $deposit = $this->dispatchSync(new AddClientDepositJob(
+            $this->request, Client::factory()->individual()->create(['account_balance' => 200]))
         );
 
         self::assertInstanceOf(ClientTransaction::class, $deposit);
@@ -47,11 +47,11 @@ class AddClientDepositJobTest extends TestCase
         $this->setAuthenticatedUserForRequest();
 
         $this->request->merge(
-            factory(ClientTransaction::class)->make(['cr' => 800])->toArray()
+            ClientTransaction::factory()->make(['cr' => 800])->toArray()
         );
 
-        $deposit = $this->dispatch(new AddClientDepositJob(
-            $this->request, factory(Client::class, 'individual')->create(['account_balance' => 200]))
+        $deposit = $this->dispatchSync(new AddClientDepositJob(
+            $this->request, Client::factory()->individual()->create(['account_balance' => 200]))
         );
 
         self::assertInstanceOf(ClientTransaction::class, $deposit);
@@ -59,18 +59,16 @@ class AddClientDepositJobTest extends TestCase
         self::assertInstanceOf(Carbon::class, $deposit->value_date);
     }
 
-    /**
-     * @expectedException \App\Exceptions\ClientDepositException
-     */
-    public function test_throw_error_adding_a_deposit_without_amount()
+        public function test_throw_error_adding_a_deposit_without_amount()
     {
+        $this->expectException(\App\Exceptions\ClientDepositException::class);
         $this->request->merge(
-            factory(ClientTransaction::class)->make(['cr' => ''])->toArray()
+            ClientTransaction::factory()->make(['cr' => ''])->toArray()
         );
 
         $this->doesntExpectEvents(DepositAddedEvent::class);
 
-        $this->dispatch(new AddClientDepositJob($this->request, factory(Client::class)->create()));
+        $this->dispatchSync(new AddClientDepositJob($this->request, Client::factory()->create()));
     }
 
     public function test_logged_in_user_gets_all_deposits_transacted_by_him()
@@ -83,12 +81,12 @@ class AddClientDepositJobTest extends TestCase
 
         $this->expectsEvents(DepositAddedEvent::class);
 
-        factory(ClientTransaction::class, 3)
-            ->states('deposit')
+        ClientTransaction::factory()->count(3)
+            ->deposit()
             ->make()->each(function ($deposit) {
                 $this->request->replace($deposit->toArray());
 
-                $this->dispatch(new AddClientDepositJob($this->request, $deposit->client));
+                $this->dispatchSync(new AddClientDepositJob($this->request, $deposit->client));
             });
 
         self::assertCount(3, $authUser->clientTransactions);
@@ -96,13 +94,13 @@ class AddClientDepositJobTest extends TestCase
 
     public function test_that_client_account_is_credited_with_deposited_amount()
     {
-        $client = factory(Client::class, 'individual')->create(['account_balance' => 0]);
+        $client = Client::factory()->individual()->create(['account_balance' => 0]);
 
         self::assertEquals(0, $client->account_balance);
 
-        $this->request->merge(factory(ClientTransaction::class)->make(['cr' => 2000])->toArray());
+        $this->request->merge(ClientTransaction::factory()->make(['cr' => 2000])->toArray());
 
-        $deposit = $this->dispatch(new AddClientDepositJob($this->request, $client));
+        $deposit = $this->dispatchSync(new AddClientDepositJob($this->request, $client));
 
         self::assertInstanceOf(ClientTransaction::class, $deposit);
         self::assertEquals(2000, $deposit->cr);
@@ -113,15 +111,15 @@ class AddClientDepositJobTest extends TestCase
     {
         $this->setAuthenticatedUserForRequest();
 
-        $this->request->merge(factory(ClientTransaction::class)->make(['cr' => 800])->toArray());
+        $this->request->merge(ClientTransaction::factory()->make(['cr' => 800])->toArray());
 
         // add info to create transaction
         $this->request->merge([
             'ledger_id' => Ledger::where('name', 'Cavmount Bank - 90897787')->first()->id,
         ]);
 
-        $deposit = $this->dispatch(new AddClientDepositJob(
-            $this->request, factory(Client::class, 'individual')->create(['account_balance' => 0]))
+        $deposit = $this->dispatchSync(new AddClientDepositJob(
+            $this->request, Client::factory()->individual()->create(['account_balance' => 0]))
         );
 
         self::assertInstanceOf(ClientTransaction::class, $deposit);
@@ -131,20 +129,18 @@ class AddClientDepositJobTest extends TestCase
         self::assertEquals(800, $deposit->client->getAccountBalance(false));
     }
 
-    /**
-     * @expectedException App\Exceptions\ClientTransactionException
-     * @expectedExceptionMessage You must be assigned to a branch to perform this transaction
-     */
-    public function test_throws_an_error_if_a_branchless_user_tries_to_do_a_deposit()
+        public function test_throws_an_error_if_a_branchless_user_tries_to_do_a_deposit()
     {
+        $this->expectException(\App\Exceptions\ClientTransactionException::class);
+        $this->expectExceptionMessage('You must be assigned to a branch to perform this transaction');
         $this->request->setUserResolver(function () {
-            return factory(User::class)->create(['branch_id' => '']);
+            return User::factory()->create(['branch_id' => null]);
         });
 
-        $this->request->merge(factory(ClientTransaction::class)->states('deposit')->make()->toArray());
+        $this->request->merge(ClientTransaction::factory()->deposit()->make()->toArray());
 
         $this->doesntExpectEvents(DepositAddedEvent::class, LoanRepaymentDeductedEvent::class);
 
-        $this->dispatch(new AddClientDepositJob($this->request, factory(Client::class)->create()));
+        $this->dispatchSync(new AddClientDepositJob($this->request, Client::factory()->create()));
     }
 }
