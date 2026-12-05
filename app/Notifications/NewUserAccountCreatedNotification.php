@@ -8,6 +8,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 
 class NewUserAccountCreatedNotification extends Notification implements ShouldQueue
 {
@@ -59,7 +60,7 @@ class NewUserAccountCreatedNotification extends Notification implements ShouldQu
                     click the button below to set a new password for yourself.', config('app.name'), config('app.company')))
                     ->line('You will use your email address and the password you set to access your account.')
                     ->action('Reset your password', $url)
-                    ->line(sprintf('NB: This password reset link expires in %d %s.', $expire, str_plural('hour', $expire)))
+                    ->line(sprintf('NB: This password reset link expires in %d %s.', $expire, Str::plural('hour', $expire)))
                     ->line('Thank you for using our application!');
     }
 

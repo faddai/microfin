@@ -6,9 +6,17 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class LoanPayoff extends Model
 {
+    use HasFactory;
+
+    protected static function newFactory()
+    {
+        return \Database\Factories\LoanPayoffFactory::new();
+    }
+
     use SoftDeletes;
 
     protected $fillable = [
@@ -27,7 +35,9 @@ class LoanPayoff extends Model
     const APPROVED = 'approved';
     const DECLINED = 'declined';
 
-    protected $dates = ['deleted_at'];
+    protected $casts = [
+        'deleted_at' => 'datetime',
+    ];
 
     /**
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo

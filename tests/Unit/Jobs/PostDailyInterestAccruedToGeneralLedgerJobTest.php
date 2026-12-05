@@ -22,8 +22,7 @@ class PostDailyInterestAccruedToGeneralLedgerJobTest extends TestCase
 
         // create and disburse a customer loan
         $this->request->merge(
-            factory(Loan::class, 'customer')
-                ->states('approved', 'disbursed')
+            Loan::factory()->customer()->approved()->disbursed()
                 ->make([
                     'amount'                        => 10000,
                     'disbursed_at'                  => Carbon::parse('Nov 15, 2016'),
@@ -34,12 +33,12 @@ class PostDailyInterestAccruedToGeneralLedgerJobTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertInstanceOf(Loan::class, $loan);
         self::assertCount(1, Loan::running());
 
-        $processed = $this->dispatch(new PostDailyInterestAccruedToGeneralLedgerJob($loan->schedule->first()->due_date));
+        $processed = $this->dispatchSync(new PostDailyInterestAccruedToGeneralLedgerJob($loan->schedule->first()->due_date));
 
         self::assertEquals(1, $processed);
     }
@@ -54,8 +53,7 @@ class PostDailyInterestAccruedToGeneralLedgerJobTest extends TestCase
 
         // create and disburse a customer loan
         $this->request->merge(
-            factory(Loan::class, 'customer')
-                ->states('approved', 'disbursed')
+            Loan::factory()->customer()->approved()->disbursed()
                 ->make([
                     'amount'                        => 10000,
                     'disbursed_at'                  => Carbon::parse('Nov 15, 2016'),
@@ -66,12 +64,12 @@ class PostDailyInterestAccruedToGeneralLedgerJobTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertInstanceOf(Loan::class, $loan);
         self::assertCount(1, Loan::running());
 
-        $processed = $this->dispatch(new PostDailyInterestAccruedToGeneralLedgerJob());
+        $processed = $this->dispatchSync(new PostDailyInterestAccruedToGeneralLedgerJob());
 
         self::assertEquals(0, $processed);
     }
@@ -83,8 +81,7 @@ class PostDailyInterestAccruedToGeneralLedgerJobTest extends TestCase
         $disbursedAt = Carbon::parse('Nov 15, 2016');
 
         // create and disburse a customer loan
-        factory(Loan::class, 'customer', 3)
-            ->states('approved', 'disbursed')
+        Loan::factory()->count(3)->customer()->approved()->disbursed()
             ->make([
                 'amount'                        => 10000,
                 'disbursed_at'                  => $disbursedAt,
@@ -100,14 +97,14 @@ class PostDailyInterestAccruedToGeneralLedgerJobTest extends TestCase
             ->each(function (Loan $loan) {
                 $this->request->merge($loan->toArray());
 
-                $this->dispatch(new AddLoanJob($this->request));
+                $this->dispatchSync(new AddLoanJob($this->request));
             });
 
         self::assertCount(3, Loan::running());
 
         // all these loans have disbursal dates in the past so let's go through them
         // and post missed accruals
-        $processed = $this->dispatch(new PostDailyInterestAccruedToGeneralLedgerJob(
+        $processed = $this->dispatchSync(new PostDailyInterestAccruedToGeneralLedgerJob(
             $disbursedAt->copy()->addWeekdays(Loan::first()->repaymentPlan->number_of_days)
         ));
 
@@ -116,17 +113,15 @@ class PostDailyInterestAccruedToGeneralLedgerJobTest extends TestCase
         self::assertNotNull(LedgerTransaction::first()->loan_id);
     }
 
-    /**
-     * @expectedException App\Exceptions\LedgerEntryException
-     * @expectedExceptionMessage You cannot post an entry for a Loan Product without configured Interest Ledgers
-     */
-    public function test_throws_an_exception_when_posting_ledger_entries_for_a_product_without_configured_ledgers()
+        public function test_throws_an_exception_when_posting_ledger_entries_for_a_product_without_configured_ledgers()
     {
+        $this->expectException(\App\Exceptions\LedgerEntryException::class);
+        $this->expectExceptionMessage('You cannot post an entry for a Loan Product without configured Interest Ledgers');
         $this->setAuthenticatedUserForRequest();
 
         $this->request->merge(
-            factory(Loan::class)
-                ->states('approved', 'disbursed')
+            Loan::factory()
+                ->approved()->disbursed()
                 ->make([
                     'amount'                        => 10000,
                     'disbursed_at'                  => Carbon::parse('3 months ago'),
@@ -134,16 +129,16 @@ class PostDailyInterestAccruedToGeneralLedgerJobTest extends TestCase
                     'tenure_id'                     => Tenure::firstOrCreate(['number_of_months' => 5])->id,
                     'repayment_plan_id'             => RepaymentPlan::firstOrCreate(['label' => RepaymentPlan::MONTHLY])->id,
                     'interest_calculation_strategy' => Loan::REDUCING_BALANCE_STRATEGY,
-                    'loan_product_id'               => factory(LoanProduct::class)->create(['name' => 'ZZZ', 'code' => 2119])->id,
+                    'loan_product_id'               => LoanProduct::factory()->create(['name' => 'ZZZ', 'code' => 2119])->id,
                 ])
                 ->toArray()
         );
 
-        $this->dispatch(new AddLoanJob($this->request));
+        $this->dispatchSync(new AddLoanJob($this->request));
 
         // let's make sure there is at least 1 running loan
         self::assertCount(1, Loan::running());
 
-        $this->dispatch(new PostDailyInterestAccruedToGeneralLedgerJob());
+        $this->dispatchSync(new PostDailyInterestAccruedToGeneralLedgerJob());
     }
 }

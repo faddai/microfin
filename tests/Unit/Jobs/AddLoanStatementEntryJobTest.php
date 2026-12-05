@@ -22,9 +22,9 @@ class AddLoanStatementEntryJobTest extends TestCase
     {
         $this->setAuthenticatedUserForRequest();
 
-        $this->request->merge(factory(Loan::class, 'staff')->make()->toArray());
+        $this->request->merge(Loan::factory()->staff()->make()->toArray());
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertInstanceOf(Loan::class, $loan);
 
@@ -33,7 +33,7 @@ class AddLoanStatementEntryJobTest extends TestCase
             'narration' => 'Loan repayment',
         ]);
 
-        $entry = $this->dispatch(new AddLoanStatementEntryJob($this->request, $loan));
+        $entry = $this->dispatchSync(new AddLoanStatementEntryJob($this->request, $loan));
 
         self::assertInstanceOf(LoanStatementEntry::class, $entry);
         self::assertEquals(2000, $entry->dr);
@@ -57,26 +57,26 @@ class AddLoanStatementEntryJobTest extends TestCase
         $disbursedAt = Carbon::today()->subWeekdays(24 * 5);
 
         $this->request->merge(
-            factory(Loan::class, 'staff')
+            Loan::factory()->staff()
                 ->make([
                     'amount'    => 10000,
                     'rate'      => 5,
                     'tenure_id' => Tenure::whereNumberOfMonths(5)->first()->id,
-                    'client_id' => factory(Client::class, 'individual')->create(['account_balance' => 0])->id,
+                    'client_id' => Client::factory()->individual()->create(['account_balance' => 0])->id,
                 ])
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         $this->request->replace(['disbursed_at' => $disbursedAt, 'approved_at' => $disbursedAt]);
 
-        $this->dispatch(new DisburseLoanJob($this->request, $this->dispatch(new ApproveLoanJob($this->request, $loan))));
+        $this->dispatchSync(new DisburseLoanJob($this->request, $this->dispatchSync(new ApproveLoanJob($this->request, $loan))));
 
         // Withdraw money from Client's account
-        $this->request->replace(factory(ClientTransaction::class)->make(['dr' => 10000])->toArray());
+        $this->request->replace(ClientTransaction::factory()->make(['dr' => 10000])->toArray());
 
-        $this->dispatch(new AddClientWithdrawalJob($this->request, $loan->client));
+        $this->dispatchSync(new AddClientWithdrawalJob($this->request, $loan->client));
 
         $loan = $loan->fresh();
 
@@ -96,9 +96,9 @@ class AddLoanStatementEntryJobTest extends TestCase
         $this->artisan('microfin:post-receivables-to-loan-statement');
 
         // add a deposit to trigger a deduction
-        $this->request->replace(factory(ClientTransaction::class)->make(['cr' => 2400])->toArray());
+        $this->request->replace(ClientTransaction::factory()->make(['cr' => 2400])->toArray());
 
-        $this->dispatch(new AddClientDepositJob($this->request, $loan->client));
+        $this->dispatchSync(new AddClientDepositJob($this->request, $loan->client));
 
         $loan = Loan::first();
 
@@ -116,12 +116,12 @@ class AddLoanStatementEntryJobTest extends TestCase
         $disbursedAt = Carbon::parse('Oct 10, 2016');
 
         $this->request->merge(
-            factory(Loan::class, 'customer')
+            Loan::factory()->customer()
                 ->make([
                     'amount'    => 18000,
                     'rate'      => 8.5,
                     'tenure_id' => Tenure::whereNumberOfMonths(6)->first()->id,
-                    'client_id' => factory(Client::class, 'individual')->create(['account_balance' => 0])->id,
+                    'client_id' => Client::factory()->individual()->create(['account_balance' => 0])->id,
                     'fees'      => collect([
                         Fee::whereName(Fee::ADMINISTRATION)->first()->fill(['rate' => 5]),
                         Fee::whereName(Fee::ARRANGEMENT)->first()->fill(['rate' => 7]),
@@ -133,18 +133,18 @@ class AddLoanStatementEntryJobTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         $this->request->replace(['disbursed_at' => $disbursedAt, 'approved_at' => $disbursedAt]);
 
-        $this->dispatch(new DisburseLoanJob($this->request, $this->dispatch(new ApproveLoanJob($this->request, $loan))));
+        $this->dispatchSync(new DisburseLoanJob($this->request, $this->dispatchSync(new ApproveLoanJob($this->request, $loan))));
 
         // Withdraw whatever remains in Client's account after upfront fees deductions
         $this->request->replace(
-            factory(ClientTransaction::class)->make(['dr' => $loan->client->getAccountBalance(false)])->toArray()
+            ClientTransaction::factory()->make(['dr' => $loan->client->getAccountBalance(false)])->toArray()
         );
 
-        $this->dispatch(new AddClientWithdrawalJob($this->request, $loan->client));
+        $this->dispatchSync(new AddClientWithdrawalJob($this->request, $loan->client));
 
         $loan = $loan->fresh();
 
@@ -174,14 +174,14 @@ class AddLoanStatementEntryJobTest extends TestCase
         self::assertEquals(150, $loan->statement->entries->get(4)->dr); // arrangement fee due
         self::assertEquals(-20040, $loan->statement->entries->get(4)->balance);
 
-        self::assertEquals(1324.05, $loan->statement->entries->get(5)->dr, '', 0.1); // accrued interest
-        self::assertEquals(-21364.05, $loan->statement->entries->get(5)->balance, '', 0.1);
+        self::assertEqualsWithDelta(1324.05, $loan->statement->entries->get(5)->dr, 0.1); // accrued interest
+        self::assertEqualsWithDelta(-21364.05, $loan->statement->entries->get(5)->balance, 0.1);
         self::assertEquals(210, $loan->statement->entries->get(6)->dr); // arrangement fee due
-        self::assertEquals(-21574.05, $loan->statement->entries->get(6)->balance, '', 0.1);
+        self::assertEqualsWithDelta(-21574.05, $loan->statement->entries->get(6)->balance, 0.1);
         self::assertEquals(150, $loan->statement->entries->get(7)->dr); // arrangement fee due
-        self::assertEquals(-21724.05, $loan->statement->entries->get(7)->balance, '', 0.1);
+        self::assertEqualsWithDelta(-21724.05, $loan->statement->entries->get(7)->balance, 0.1);
         self::assertEquals(150, $loan->statement->entries->get(8)->dr); // arrangement fee due
-        self::assertEquals(-21874.05, $loan->statement->entries->get(8)->balance, '', 0.1);
+        self::assertEqualsWithDelta(-21874.05, $loan->statement->entries->get(8)->balance, 0.1);
     }
 
     public function test_that_loan_statement_entries_are_not_posted_multiple_times_on_a_due_date()
@@ -189,13 +189,12 @@ class AddLoanStatementEntryJobTest extends TestCase
         $this->setAuthenticatedUserForRequest();
 
         $this->request->merge(
-            factory(Loan::class, 'staff')
-                ->states('approved', 'disbursed')
+            Loan::factory()->staff()->approved()->disbursed()
                 ->make(['disbursed_at' => Carbon::today()->subWeekdays(24)])
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertTrue($loan->isDisbursed());
 

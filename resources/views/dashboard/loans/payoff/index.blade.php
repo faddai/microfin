@@ -54,7 +54,7 @@ $loan = new Loan();
                         <td>{{ number_format($payoff->fees, 2) }}</td>
                         <td>{{ number_format($payoff->penalty, 2) }}</td>
                         <td>{{ $payoff->loan->maturity_date->format(config('microfin.dateFormat')) }}</td>
-                        <td>{{ $payoff->remarks or 'n/a'}}</td>
+                        <td>{{ $payoff->remarks ?? 'n/a'}}</td>
                         <td>
                             <a href="#decline-payoff-loan-modal" class="btn btn-danger btn-sm" data-toggle="modal"
                                data-action="{{ route('loans.payoff.decline', compact('payoff')) }}">

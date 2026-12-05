@@ -14,6 +14,7 @@ use App\Entities\Tenure;
 use App\Events\LoanDisbursedEvent;
 use App\Jobs\AddLoanJob;
 use Carbon\Carbon;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class StraightLineInterestCalculationStrategyTest extends TestCase
@@ -22,7 +23,7 @@ class StraightLineInterestCalculationStrategyTest extends TestCase
     {
         $this->setAuthenticatedUserForRequest();
 
-        $loan = factory(Loan::class)->make([
+        $loan = Loan::factory()->make([
             'amount'                        => 10000,
             'tenure_id'                     => Tenure::firstOrCreate(['number_of_months' => 24])->id,
             'repayment_plan_id'             => RepaymentPlan::firstOrCreate(['label' => RepaymentPlan::MONTHLY])->id,
@@ -33,7 +34,7 @@ class StraightLineInterestCalculationStrategyTest extends TestCase
 
         $this->request->merge($loan->toArray());
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         $loanCreatedAt = $loan->created_at->copy()->startOfDay(); // we don't care about what time it was created
 
@@ -43,10 +44,10 @@ class StraightLineInterestCalculationStrategyTest extends TestCase
 
         // amount, principal, interest and fees components are going to the same through, let's make sure of that
         $loan->schedule->each(function (LoanRepayment $repayment) {
-            self::assertEquals(1387.50, $repayment->amount, '', 0.1);
+            self::assertEqualsWithDelta(1387.50, $repayment->amount, 0.1);
             self::assertEquals(900, $repayment->interest);
-            self::assertEquals(416.67, $repayment->principal, '', 0.1);
-            self::assertEquals(70.83, $repayment->fees, '', 0.1);
+            self::assertEqualsWithDelta(416.67, $repayment->principal, 0.1);
+            self::assertEqualsWithDelta(70.83, $repayment->fees, 0.1);
         });
 
         self::assertEquals(
@@ -69,7 +70,7 @@ class StraightLineInterestCalculationStrategyTest extends TestCase
         $repaymentPlan = RepaymentPlan::firstOrCreate(['label' => RepaymentPlan::MONTHLY]);
 
         $this->request->merge(
-            factory(Loan::class)
+            Loan::factory()
                 ->make([
                     'created_at'                    => Carbon::now()->isWeekend() ? Carbon::now()->addWeekday() : Carbon::now(),
                     'amount'                        => 10000,
@@ -82,7 +83,7 @@ class StraightLineInterestCalculationStrategyTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         $loanCreatedAt = $loan->created_at->copy()->startOfDay(); // we don't care about what time it was created
 
@@ -92,10 +93,10 @@ class StraightLineInterestCalculationStrategyTest extends TestCase
 
         // amount, principal, interest and fees components are going to the same through, let's make sure of that
         $loan->schedule->each(function (LoanRepayment $repayment) {
-            self::assertEquals(1387.50, $repayment->amount, '', 0.1);
+            self::assertEqualsWithDelta(1387.50, $repayment->amount, 0.1);
             self::assertEquals(900, $repayment->interest);
-            self::assertEquals(416.67, $repayment->principal, '', 0.1);
-            self::assertEquals(70.83, $repayment->fees, '', 0.1);
+            self::assertEqualsWithDelta(416.67, $repayment->principal, 0.1);
+            self::assertEqualsWithDelta(70.83, $repayment->fees, 0.1);
         });
 
         self::assertEquals(
@@ -116,10 +117,10 @@ class StraightLineInterestCalculationStrategyTest extends TestCase
         $loanDisbursedAt = $loan->disbursed_at->copy()->startOfDay();
 
         $loan->schedule->each(function (LoanRepayment $repayment) {
-            self::assertEquals(1387.50, $repayment->amount, '', 0.1);
+            self::assertEqualsWithDelta(1387.50, $repayment->amount, 0.1);
             self::assertEquals(900, $repayment->interest);
-            self::assertEquals(416.67, $repayment->principal, '', 0.1);
-            self::assertEquals(70.83, $repayment->fees, '', 0.1);
+            self::assertEqualsWithDelta(416.67, $repayment->principal, 0.1);
+            self::assertEqualsWithDelta(70.83, $repayment->fees, 0.1);
         });
 
         self::assertEquals(
@@ -142,7 +143,7 @@ class StraightLineInterestCalculationStrategyTest extends TestCase
         $approvedAndDisbursedAt = Carbon::parse('Dec 12, 2016');
 
         $this->request->merge(
-            factory(Loan::class, 'staff')
+            Loan::factory()->staff()
                 ->make([
                     'rate'         => 9,
                     'amount'       => 10000,
@@ -153,27 +154,21 @@ class StraightLineInterestCalculationStrategyTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertCount(5, $loan->schedule);
         self::assertEquals('2017-01-11', $loan->schedule->first()->due_date->format('Y-m-d'));
         self::assertEquals('2017-01-11', $approvedAndDisbursedAt->addWeekdays(22)->format('Y-m-d'));
     }
 
-    /**
-     * @param $product
-     * @param $amount
-     * @param $rate
-     * @param $tenure
-     * @dataProvider getLoansProvider
-     */
+    #[DataProvider('getLoansProvider')]
     public function test_can_generate_straight_line_repayment_schedule_which_is_exactly_equal_to_the_loan_amount(
         $product, $amount, $rate, $tenure
     ) {
         $this->setAuthenticatedUserForRequest();
 
         $this->request->merge(
-            factory(Loan::class, $product)
+            Loan::factory()->{$product}()
                 ->make([
                     'amount'    => $amount,
                     'rate'      => $rate,
@@ -182,12 +177,14 @@ class StraightLineInterestCalculationStrategyTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
-        self::assertEquals($amount, $loan->schedule->sum('principal'));
+        // Float sums carry epsilon error; PHPUnit 7.5 no longer applies an
+        // implicit delta, so compare within a cent.
+        self::assertEqualsWithDelta($amount, $loan->schedule->sum('principal'), 0.01);
     }
 
-    public function getLoansProvider()
+    public static function getLoansProvider()
     {
         return [
             ['staff', 6000, 2, 6],

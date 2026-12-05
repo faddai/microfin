@@ -21,9 +21,9 @@ class NotifyUsersWhoCanApproveLoanListenerTest extends TestCase
 
         Notification::fake();
 
-        $this->request->merge(factory(Loan::class)->make()->toArray());
+        $this->request->merge(Loan::factory()->make()->toArray());
 
-        $this->dispatch(new AddLoanJob($this->request));
+        $this->dispatchSync(new AddLoanJob($this->request));
 
         Notification::assertSentTo($approvers, NewLoanCreatedNotification::class);
     }
@@ -36,14 +36,14 @@ class NotifyUsersWhoCanApproveLoanListenerTest extends TestCase
 
         Notification::fake();
 
-        $loan = factory(Loan::class)->create();
+        $loan = Loan::factory()->create();
 
-        $this->request->merge(factory(Loan::class)->make([
+        $this->request->merge(Loan::factory()->make([
             'status'    => Loan::APPROVED,
             'client_id' => $loan->client->id,
         ])->toArray());
 
-        $this->dispatch(new AddLoanJob($this->request, $loan));
+        $this->dispatchSync(new AddLoanJob($this->request, $loan));
 
         Notification::assertNotSentTo($approver, NewLoanCreatedNotification::class);
     }

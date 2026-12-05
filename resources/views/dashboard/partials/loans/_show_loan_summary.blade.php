@@ -50,7 +50,7 @@
                     {{ $loan->disbursed_at->format(config('microfin.dateFormat')) }}<br>
                 @endif
                 <strong>Interest Calc: </strong>{{ $loan->getInterestCalculationStrategy() }}<br>
-                <strong>Tenure: </strong>{{ $loan->tenure->label or 'n/a' }}<br>
+                <strong>Tenure: </strong>{{ $loan->tenure->label ?? 'n/a' }}<br>
             </div>
         </div>
     </div>
@@ -58,10 +58,10 @@
     <div class="col-md-3">
         <div class="panel panel-default loan-summary-box">
             <div class="panel-body">
-                <strong>Zone: </strong>{{ $loan->zone->name or 'n/a' }}<br>
-                <strong>Product: </strong>{{ $loan->product->name or 'n/a' }}<br>
-                <strong>Type: </strong>{{ $loan->type->label or 'n/a' }}<br>
-                <strong>Sector: </strong>{{ $loan->sector->name or 'n/a' }}<br>
+                <strong>Zone: </strong>{{ $loan->zone->name ?? 'n/a' }}<br>
+                <strong>Product: </strong>{{ $loan->product->name ?? 'n/a' }}<br>
+                <strong>Type: </strong>{{ $loan->type->label ?? 'n/a' }}<br>
+                <strong>Sector: </strong>{{ $loan->sector->name ?? 'n/a' }}<br>
             </div>
         </div>
     </div>

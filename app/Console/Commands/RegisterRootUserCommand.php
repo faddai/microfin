@@ -103,7 +103,7 @@ class RegisterRootUserCommand extends Command
     {
         $request = new Request($user);
 
-        return $this->dispatch(new AddUserJob($request, null, false));
+        return $this->dispatchSync(new AddUserJob($request, null, false));
     }
 
     private function isValidRegistration(array $user, $passwordConfirmation)

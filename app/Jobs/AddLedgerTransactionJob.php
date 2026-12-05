@@ -65,7 +65,7 @@ class AddLedgerTransactionJob implements ShouldQueue
             $this->ledgerEntries->each(function ($entry) {
                 $entry = collect($entry);
 
-                $this->dispatch(new AddLedgerEntryJob(new Request([
+                $this->dispatchSync(new AddLedgerEntryJob(new Request([
                     'transaction_id' => $this->transaction->uuid,
                     'dr'             => $entry->get('dr', 0),
                     'cr'             => $entry->get('cr', 0),

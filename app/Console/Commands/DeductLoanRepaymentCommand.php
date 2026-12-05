@@ -36,6 +36,6 @@ class DeductLoanRepaymentCommand extends Command
 
         $dueDate = $dueDate ? Carbon::parse($dueDate) : Carbon::today();
 
-        $this->dispatch(new AutomatedLoanRepaymentJob($dueDate));
+        $this->dispatchSync(new AutomatedLoanRepaymentJob($dueDate));
     }
 }

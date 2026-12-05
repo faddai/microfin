@@ -19,6 +19,7 @@ use Illuminate\Http\Request;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class PostAccruedReceivablesToLoanAccountStatementJob implements ShouldQueue
 {
@@ -73,7 +74,7 @@ class PostAccruedReceivablesToLoanAccountStatementJob implements ShouldQueue
                             'created_at' => $repayment->due_date,
                         ]);
 
-                        $this->dispatch(new AddLoanStatementEntryJob($request, $repayment->loan));
+                        $this->dispatchSync(new AddLoanStatementEntryJob($request, $repayment->loan));
 
                         $posted++;
                     }
@@ -85,7 +86,7 @@ class PostAccruedReceivablesToLoanAccountStatementJob implements ShouldQueue
                         })
                         ->each(function (Fee $fee) use ($repayment, &$posted) {
                             if ($fee->pivot->amount > 0) {
-                                $this->dispatch(new AddLoanStatementEntryJob(new Request([
+                                $this->dispatchSync(new AddLoanStatementEntryJob(new Request([
                                     'narration'  => $fee->name,
                                     'dr'         => $fee->pivot->amount / $repayment->loan->tenure->number_of_months,
                                     'value_date' => $repayment->due_date,
@@ -98,7 +99,7 @@ class PostAccruedReceivablesToLoanAccountStatementJob implements ShouldQueue
 
                     logger(sprintf(
                         'Posted %d %s on %s for Loan #%s',
-                        $posted, str_plural('entry', $posted), $repayment->getDueDate(), $repayment->loan->number
+                        $posted, Str::plural('entry', $posted), $repayment->getDueDate(), $repayment->loan->number
                     ));
                 });
         });

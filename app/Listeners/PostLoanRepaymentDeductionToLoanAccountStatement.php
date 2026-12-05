@@ -39,7 +39,7 @@ class PostLoanRepaymentDeductionToLoanAccountStatement
         if ($totalPaid > 0) {
             logger('Add repayment deduction to loan statement', array_merge($request->all(), ['loan_id' => $event->currentRepaymentDeduction->loan->id]));
 
-            return $this->dispatch(new AddLoanStatementEntryJob($request, $event->currentRepaymentDeduction->loan));
+            return $this->dispatchSync(new AddLoanStatementEntryJob($request, $event->currentRepaymentDeduction->loan));
         }
     }
 }

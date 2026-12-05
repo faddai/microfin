@@ -16,7 +16,7 @@ class LoginControllerTest extends TestCase
 
     public function test_authenticated_user_can_see_dashboard()
     {
-        $user = factory(User::class)->create();
+        $user = User::factory()->create();
 
         auth()->login($user);
 

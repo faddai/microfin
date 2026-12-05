@@ -4,9 +4,17 @@ namespace App\Entities;
 
 use App\Entities\Accounting\Ledger;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Fee extends Model
 {
+    use HasFactory;
+
+    protected static function newFactory()
+    {
+        return \Database\Factories\FeeFactory::new();
+    }
+
     protected $fillable = ['name', 'rate', 'is_paid_upfront', 'receivable_ledger_id', 'income_ledger_id', 'type'];
 
     protected $casts = [

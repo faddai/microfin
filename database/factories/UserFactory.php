@@ -1,23 +1,27 @@
 <?php
 
-/**
- * Author: Francis Addai <me@faddai.com>
- * Date: 15/10/2016
- * Time: 23:14.
- */
+namespace Database\Factories;
+
 use App\Entities\Branch;
 use App\Entities\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
-/* @var \Illuminate\Database\Eloquent\Factory $factory */
-$factory->define(User::class, function (Faker\Generator $faker) {
-    static $password;
+class UserFactory extends Factory
+{
+    protected $model = User::class;
 
-    return [
-        'name'           => $faker->name,
-        'email'          => $faker->unique()->safeEmail,
-        'password'       => $password ?: $password = bcrypt('secret'),
-        'remember_token' => str_random(10),
-        'branch_id'      => factory(Branch::class)->create()->id,
-        'is_active'      => 1,
-    ];
-});
+    public function definition()
+    {
+        static $password;
+
+        return [
+            'name'           => $this->faker->name,
+            'email'          => $this->faker->unique()->safeEmail,
+            'password'       => $password ?: $password = bcrypt('secret'),
+            'remember_token' => Str::random(10),
+            'branch_id'      => Branch::factory()->create()->id,
+            'is_active'      => 1,
+        ];
+    }
+}

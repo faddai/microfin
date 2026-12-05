@@ -62,7 +62,7 @@ class GetLoanReportJob
             return $object->{$method}();
         }
 
-        return $this->dispatch(new $job($this->request));
+        return $this->dispatchSync(new $job($this->request));
     }
 
     private function isReportDownloadRequest()

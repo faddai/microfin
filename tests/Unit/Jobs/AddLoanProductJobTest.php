@@ -13,17 +13,17 @@ class AddLoanProductJobTest extends TestCase
     public function test_can_add_a_loan_product()
     {
         $this->request->merge(
-            factory(LoanProduct::class)->make(['name' => 'Staff Loan', 'code' => 2312])->toArray()
+            LoanProduct::factory()->make(['name' => 'Staff Loan', 'code' => 2312])->toArray()
         );
 
-        $product = $this->dispatch(new AddLoanProductJob($this->request));
+        $product = $this->dispatchSync(new AddLoanProductJob($this->request));
 
         self::assertInstanceOf(LoanProduct::class, $product);
     }
 
     public function test_can_update_an_existing_loan_product()
     {
-        $product = factory(LoanProduct::class)->create(['name' => 'Gentle Borrowers', 'code' => 10210]);
+        $product = LoanProduct::factory()->create(['name' => 'Gentle Borrowers', 'code' => 10210]);
 
         self::assertInstanceOf(LoanProduct::class, $product);
         self::assertEquals('Gentle Borrowers', $product->name);
@@ -34,7 +34,7 @@ class AddLoanProductJobTest extends TestCase
             'code' => 11122,
         ]);
 
-        $product = $this->dispatch(new AddLoanProductJob($this->request, $product));
+        $product = $this->dispatchSync(new AddLoanProductJob($this->request, $product));
 
         self::assertInstanceOf(LoanProduct::class, $product);
         self::assertNotEquals('Gentle Borrowers', $product->name);

@@ -24,7 +24,7 @@ class FeesController extends Controller
     public function store(AddFeeFormRequest $request)
     {
         try {
-            $this->dispatch(new AddFeeJob($request));
+            $this->dispatchSync(new AddFeeJob($request));
         } catch (\Exception $exception) {
             logger()->error('An error occurred while creating fee', compact('exception'));
 
@@ -49,7 +49,7 @@ class FeesController extends Controller
     public function update(AddFeeFormRequest $request, Fee $fee)
     {
         try {
-            $this->dispatch(new AddFeeJob($request, $fee));
+            $this->dispatchSync(new AddFeeJob($request, $fee));
         } catch (\Exception $exception) {
             logger()->error('An error occurred while updating fee', compact('exception'));
 

@@ -61,7 +61,7 @@ class ClientsControllerTest extends TestCase
         ])->map(function (array $client) {
             $this->request->replace($client);
 
-            return $this->dispatch(new AddClientJob($this->request));
+            return $this->dispatchSync(new AddClientJob($this->request));
         });
     }
 
@@ -71,11 +71,11 @@ class ClientsControllerTest extends TestCase
 
         $this->request->merge(['type' => 'individual', 'account_number' => 3333]);
 
-        $client = $this->dispatch(new AddClientJob($this->request));
+        $client = $this->dispatchSync(new AddClientJob($this->request));
 
         // search for client with account number containing 33 and since there's only a single
         // occurrence of such client, get redirected to view the client's details
-        $this->actingAs(factory(User::class)->create())
+        $this->actingAs(User::factory()->create())
             ->get('clients?q=33')
             ->assertStatus(302)
             ->assertRedirect('clients/'.$client->id);
@@ -87,16 +87,16 @@ class ClientsControllerTest extends TestCase
 
         $this->request->merge(['type' => 'individual', 'account_number' => 3333]);
 
-        $client = $this->dispatch(new AddClientJob($this->request));
+        $client = $this->dispatchSync(new AddClientJob($this->request));
 
-        $this->actingAs(factory(User::class)->create())
+        $this->actingAs(User::factory()->create())
             ->get('clients/'.$client['id'])
             ->assertSee('3333');
     }
 
     public function test_search_for_clients_using_name()
     {
-        $user = factory(User::class)->create();
+        $user = User::factory()->create();
         $clients = $this->createClients();
 
         $this->actingAs($user)
@@ -118,7 +118,7 @@ class ClientsControllerTest extends TestCase
         $clients = $this->createClients();
 
         // search matching both an Individual and a Corporate client
-        $this->actingAs(factory(User::class)->create())
+        $this->actingAs(User::factory()->create())
             ->get('clients?q=Due')
             ->assertStatus(200)
             ->assertSee($clients->get(1)->getFullName())
@@ -128,7 +128,7 @@ class ClientsControllerTest extends TestCase
 
     public function test_search_for_non_existent_client_returns_nothing()
     {
-        $user = factory(User::class)->create();
+        $user = User::factory()->create();
 
         // search when there are no clients
         $this->actingAs($user)

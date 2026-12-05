@@ -19,7 +19,7 @@
                             <div class="panel panel-default">
                                 <div class="panel-body">
                                     <h5>{{ $report->get('title') }}</h5>
-                                    <small>{{ str_limit($report->get('description')) }}</small>
+                                    <small>{{ Str::limit($report->get('description')) }}</small>
                                 </div>
                             </div>
                         </div>

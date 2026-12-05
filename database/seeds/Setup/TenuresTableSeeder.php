@@ -9,6 +9,7 @@ namespace Setup;
 
 use App\Entities\Tenure;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class TenuresTableSeeder extends Seeder
 {
@@ -23,7 +24,7 @@ class TenuresTableSeeder extends Seeder
             ->each(function (int $tenure) {
                 Tenure::firstOrCreate([
                     'number_of_months' => $tenure,
-                    'label'            => $tenure.' '.str_plural('month', $tenure),
+                    'label'            => $tenure.' '.Str::plural('month', $tenure),
                 ]);
             });
     }

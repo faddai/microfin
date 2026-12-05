@@ -1,49 +1,51 @@
 <?php
-/**
- * Author: Francis Addai <me@faddai.com>
- * Date: 03/03/2017
- * Time: 01:52.
- */
+
+namespace Database\Factories;
+
 use App\Entities\Fee;
-use Faker\Generator;
-use Illuminate\Database\Eloquent\Factory;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
-/* @var Factory $factory */
-$factory->define(Fee::class, function (Generator $faker) {
-    return [
-        'rate' => $faker->randomDigit,
-        'name' => $faker->name,
-    ];
-});
+class FeeFactory extends Factory
+{
+    protected $model = Fee::class;
 
-// administration fee
-$factory->defineAs(Fee::class, 'administration', function () use ($factory) {
-    return array_merge(
-        $factory->raw(Fee::class),
-        Fee::whereName(Fee::ADMINISTRATION)->first()->toArray()
-    );
-});
+    public function definition()
+    {
+        return [
+            'rate' => $this->faker->randomDigit,
+            'name' => $this->faker->name,
+        ];
+    }
 
-// arrangement fee
-$factory->defineAs(Fee::class, 'arrangement', function () use ($factory) {
-    return array_merge(
-        $factory->raw(Fee::class),
-        Fee::whereName(Fee::ARRANGEMENT)->first()->toArray()
-    );
-});
+    // administration fee
+    public function administration()
+    {
+        return $this->state(function (array $attributes) {
+            return Fee::whereName(Fee::ADMINISTRATION)->first()->toArray();
+        });
+    }
 
-// disbursement fee
-$factory->defineAs(Fee::class, 'disbursement', function () use ($factory) {
-    return array_merge(
-        $factory->raw(Fee::class),
-        Fee::whereName(Fee::DISBURSEMENT)->first()->toArray()
-    );
-});
+    // arrangement fee
+    public function arrangement()
+    {
+        return $this->state(function (array $attributes) {
+            return Fee::whereName(Fee::ARRANGEMENT)->first()->toArray();
+        });
+    }
 
-// processing fee
-$factory->defineAs(Fee::class, 'processing', function () use ($factory) {
-    return array_merge(
-        $factory->raw(Fee::class),
-        Fee::whereName(Fee::PROCESSING)->first()->toArray()
-    );
-});
+    // disbursement fee
+    public function disbursement()
+    {
+        return $this->state(function (array $attributes) {
+            return Fee::whereName(Fee::DISBURSEMENT)->first()->toArray();
+        });
+    }
+
+    // processing fee
+    public function processing()
+    {
+        return $this->state(function (array $attributes) {
+            return Fee::whereName(Fee::PROCESSING)->first()->toArray();
+        });
+    }
+}

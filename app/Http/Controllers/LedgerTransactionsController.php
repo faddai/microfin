@@ -8,6 +8,7 @@ use App\Entities\Accounting\UnapprovedLedgerTransaction;
 use App\Exceptions\LedgerEntryException;
 use App\Jobs\AddLedgerTransactionJob;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Bus;
 
 class LedgerTransactionsController extends Controller
 {
@@ -56,7 +57,7 @@ class LedgerTransactionsController extends Controller
 
             $request->replace(compact('entries'));
 
-            $transaction = $this->dispatchNow(new AddLedgerTransactionJob($request));
+            $transaction = Bus::dispatchNow(new AddLedgerTransactionJob($request));
 
             $unapprovedTransaction->delete();
         } catch (LedgerEntryException $exception) {

@@ -96,7 +96,7 @@ class DisburseLoanJob
      */
     private function regenerateRepaymentScheduleForLoan(Loan $loan)
     {
-        return $this->dispatch(new GenerateLoanRepaymentScheduleJob($loan, true, $this->loanIsBackdated));
+        return $this->dispatchSync(new GenerateLoanRepaymentScheduleJob($loan, true, $this->loanIsBackdated));
     }
 
     /**

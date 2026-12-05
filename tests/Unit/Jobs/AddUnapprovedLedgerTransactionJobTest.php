@@ -12,13 +12,13 @@ class AddUnapprovedLedgerTransactionJobTest extends TestCase
         $this->setAuthenticatedUserForRequest();
 
         $entries = [
-            factory(LedgerEntry::class)->make(['cr' => 1000])->toArray(),
-            factory(LedgerEntry::class)->make(['dr' => 1000])->toArray(),
+            LedgerEntry::factory()->make(['cr' => 1000])->toArray(),
+            LedgerEntry::factory()->make(['dr' => 1000])->toArray(),
         ];
 
         $this->request->merge(compact('entries'));
 
-        $transaction = $this->dispatch(new AddUnapprovedLedgerTransactionJob($this->request));
+        $transaction = $this->dispatchSync(new AddUnapprovedLedgerTransactionJob($this->request));
 
         self::assertInstanceOf(UnapprovedLedgerTransaction::class, $transaction);
     }

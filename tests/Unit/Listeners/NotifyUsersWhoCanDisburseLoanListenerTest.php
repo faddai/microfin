@@ -22,16 +22,16 @@ class NotifyUsersWhoCanDisburseLoanListenerTest extends TestCase
         Notification::fake();
 
         $role = Role::firstOrCreate(['name' => 'accountant']);
-        $role->attachPermission(Permission::firstOrCreate(['name' => Permission::DISBURSE_LOAN]));
+        $role->givePermission(Permission::firstOrCreate(['name' => Permission::DISBURSE_LOAN]));
 
-        $accountants = factory(User::class, 3)->create()
+        $accountants = User::factory()->count(3)->create()
             ->each(function (User $accountant) use ($role) {
-                $accountant->attachRole($role);
+                $accountant->addRole($role);
             });
 
-        $loan = factory(Loan::class)->create();
+        $loan = Loan::factory()->create();
 
-        $this->dispatch(new ApproveLoanJob($this->request, $loan));
+        $this->dispatchSync(new ApproveLoanJob($this->request, $loan));
 
         Notification::assertSentTo($accountants, LoanApprovedNotification::class);
     }

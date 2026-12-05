@@ -11,11 +11,11 @@ class DeclineLoanJobTest extends TestCase
     {
         $this->setAuthenticatedUserForRequest();
 
-        $this->request->merge(factory(Loan::class)->make()->toArray());
+        $this->request->merge(Loan::factory()->make()->toArray());
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
-        $this->dispatch(new DeclineLoanJob($this->request, $loan));
+        $this->dispatchSync(new DeclineLoanJob($this->request, $loan));
 
         $loan = $loan->fresh();
 

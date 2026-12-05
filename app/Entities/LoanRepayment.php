@@ -7,9 +7,17 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class LoanRepayment extends Model
 {
+    use HasFactory;
+
+    protected static function newFactory()
+    {
+        return \Database\Factories\LoanRepaymentFactory::new();
+    }
+
     const DEFAULTED = 'Defaulted';
     const PART_PAYMENT = 'Part payment';
     const FULL_PAYMENT = 'Paid';
@@ -19,8 +27,7 @@ class LoanRepayment extends Model
         'due_date', 'principal', 'interest', 'status', 'paid_principal', 'paid_interest', 'fees', 'paid_fees',
     ];
 
-    protected $dates = ['repayment_timestamp', 'due_date'];
-
+    
     protected $casts = [
         'has_been_paid'  => 'boolean',
         'principal'      => 'float',
@@ -30,6 +37,8 @@ class LoanRepayment extends Model
         'amount'         => 'float',
         'fees'           => 'float',
         'paid_fees'      => 'float',
+        'repayment_timestamp' => 'datetime',
+        'due_date' => 'datetime',
     ];
 
     protected static function boot()

@@ -12,20 +12,21 @@ use App\Entities\User;
 use App\Events\LoanCreatedEvent;
 use App\Jobs\AddLoanJob;
 use Carbon\Carbon;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 class AddLoanJobTest extends TestCase
 {
-    public function setUp()
+    public function setUp(): void
     {
         parent::setUp();
 
         $this->request->merge($this->getRequest());
 
         $this->request->setUserResolver(function () {
-            $branch = factory(Branch::class)->create(['name' => 'Madina']);
+            $branch = Branch::factory()->create(['name' => 'Madina']);
 
-            return factory(User::class)->create(['name' => 'Kofi Dadzie', 'branch_id' => $branch->id]);
+            return User::factory()->create(['name' => 'Kofi Dadzie', 'branch_id' => $branch->id]);
         });
     }
 
@@ -34,7 +35,7 @@ class AddLoanJobTest extends TestCase
      */
     private function getRequest()
     {
-        $loan = factory(Loan::class)->make([
+        $loan = Loan::factory()->make([
             'rate'         => 2.45,
             'start_date'   => Carbon::parse('7 Dec 2016'),
             'grace_period' => 0,
@@ -42,27 +43,25 @@ class AddLoanJobTest extends TestCase
         ])->toArray();
 
         return array_merge($loan, [
-            'guarantors'  => factory(Guarantor::class, 2)->make(['job_title' => 'Software Engineer'])->toArray(),
-            'collaterals' => factory(Collateral::class, 2)->make(['market_value' => 4500])->toArray(),
+            'guarantors'  => Guarantor::factory()->count(2)->make(['job_title' => 'Software Engineer'])->toArray(),
+            'collaterals' => Collateral::factory()->count(2)->make(['market_value' => 4500])->toArray(),
         ]);
     }
 
     public function test_loan_is_approved()
     {
-        $loan = factory(Loan::class)->states('approved', 'disbursed')->create();
+        $loan = Loan::factory()->approved()->disbursed()->create();
 
         self::assertTrue($loan->isApproved());
         self::assertTrue($loan->isDisbursed());
     }
 
-    /**
-     * @group loans
-     */
+    #[Group('loans')]
     public function test_add_a_new_loan_with_all_required_data()
     {
         $this->expectsEvents(LoanCreatedEvent::class);
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertInstanceOf(Loan::class, $loan);
         self::assertEquals(2.45, $loan->rate);
@@ -85,7 +84,7 @@ class AddLoanJobTest extends TestCase
     {
         $this->expectsEvents(LoanCreatedEvent::class);
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertInstanceOf(User::class, $loan->createdBy);
         self::assertNotNull($loan->createdBy->getFullName());
@@ -93,7 +92,7 @@ class AddLoanJobTest extends TestCase
 
     public function test_loan_is_created_with_status_set_to_pending()
     {
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertEquals(Loan::PENDING, $loan->status);
     }
@@ -106,7 +105,7 @@ class AddLoanJobTest extends TestCase
 
         $this->expectsEvents(LoanCreatedEvent::class);
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertInstanceOf(User::class, $loan->createdBy);
         self::assertEquals(Carbon::parse('7 December 2016'), $loan->start_date);
@@ -115,7 +114,7 @@ class AddLoanJobTest extends TestCase
         self::assertEquals($authUser->branch->name, $loan->createdBy->branch->name);
 
         // set a new logged in user at same branch & update start date
-        $user = factory(User::class)->create([
+        $user = User::factory()->create([
             'name'      => 'Richard Agyapong',
             'branch_id' => $loan->createdBy->branch->id,
         ]);
@@ -124,7 +123,7 @@ class AddLoanJobTest extends TestCase
             return $user;
         })->merge(['start_date' => Carbon::parse('January 2, 2017')]);
 
-        $updatedLoan = $this->dispatch(new AddLoanJob($this->request, $loan));
+        $updatedLoan = $this->dispatchSync(new AddLoanJob($this->request, $loan));
 
         self::assertInstanceOf(Loan::class, $updatedLoan);
         self::assertEquals(Carbon::parse('January 2 2017'), $updatedLoan->start_date);
@@ -136,7 +135,7 @@ class AddLoanJobTest extends TestCase
 
     public function test_that_guarantors_for_a_loan_are_saved()
     {
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertInstanceOf(Guarantor::class, $loan->guarantors()->first());
         self::assertEquals(2, $loan->guarantors->count());
@@ -144,7 +143,7 @@ class AddLoanJobTest extends TestCase
 
     public function test_that_guarantors_for_a_loan_can_be_updated()
     {
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertInstanceOf(Guarantor::class, $loan->guarantors()->first());
         self::assertEquals(2, $loan->guarantors->count());
@@ -159,7 +158,7 @@ class AddLoanJobTest extends TestCase
             ],
         ]);
 
-        $updatedLoan = $this->dispatch(new AddLoanJob($this->request, $loan));
+        $updatedLoan = $this->dispatchSync(new AddLoanJob($this->request, $loan));
 
         self::assertInstanceOf(Loan::class, $updatedLoan);
         self::assertCount(2, $updatedLoan->guarantors);
@@ -170,9 +169,9 @@ class AddLoanJobTest extends TestCase
 
     public function test_that_no_guarantor_is_saved_if_request_does_not_contain_data_for_an_actual_guarantor()
     {
-        $this->request->replace(factory(Loan::class)->make()->toArray());
+        $this->request->replace(Loan::factory()->make()->toArray());
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertNotInstanceOf(Guarantor::class, $loan->guarantors()->first());
         self::assertNotInstanceOf(Collateral::class, $loan->collaterals()->first());
@@ -187,7 +186,7 @@ class AddLoanJobTest extends TestCase
             ],
         ]);
 
-        $updatedLoan = $this->dispatch(new AddLoanJob($this->request, $loan));
+        $updatedLoan = $this->dispatchSync(new AddLoanJob($this->request, $loan));
 
         self::assertNotInstanceOf(Guarantor::class, $updatedLoan->guarantors()->first());
         self::assertNotInstanceOf(Collateral::class, $updatedLoan->collaterals()->first());
@@ -201,7 +200,7 @@ class AddLoanJobTest extends TestCase
 
         $this->expectsEvents(LoanCreatedEvent::class);
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertInstanceOf(Loan::class, $loan);
         self::assertEquals($rate, $loan->rate);
@@ -211,7 +210,7 @@ class AddLoanJobTest extends TestCase
 
         $this->request->merge(['rate' => $rate, 'start_date' => $startDate]);
 
-        $updatedLoan = $this->dispatch(new AddLoanJob($this->request, $loan));
+        $updatedLoan = $this->dispatchSync(new AddLoanJob($this->request, $loan));
 
         self::assertEquals($rate, $updatedLoan->rate);
         self::assertEquals($startDate, $updatedLoan->start_date);
@@ -224,12 +223,12 @@ class AddLoanJobTest extends TestCase
     public function test_loan_returns_valid_maturity_date()
     {
         $this->request->merge(
-            factory(Loan::class)
+            Loan::factory()
                 ->make(['tenure_id' => Tenure::firstOrCreate(['number_of_months' => 2])->id])
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertEquals(
             Carbon::today()->addWeekdays($loan->repaymentPlan->number_of_days * 2),
@@ -246,7 +245,7 @@ class AddLoanJobTest extends TestCase
 
         $expectedLoanStartDate = Carbon::parse($this->request->get('start_date'))->addWeekdays(3);
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertEquals($expectedLoanStartDate, $loan->start_date);
     }
@@ -254,7 +253,7 @@ class AddLoanJobTest extends TestCase
     public function test_that_loan_fees_are_saved()
     {
         $this->request->merge(array_merge(
-            factory(Loan::class)
+            Loan::factory()
                 ->make([
                     'amount'    => 10000,
                     'rate'      => 9,
@@ -264,7 +263,7 @@ class AddLoanJobTest extends TestCase
             ['fees' => [['id' => 1, 'rate' => 17], ['id' => 2, 'rate' => 2.3]]]
         ));
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertInstanceOf(Loan::class, $loan);
         self::assertInstanceOf(Fee::class, $loan->fees->first());
@@ -276,7 +275,7 @@ class AddLoanJobTest extends TestCase
     public function test_that_no_loan_fees_are_added()
     {
         $this->request->merge(
-            factory(Loan::class)->make([
+            Loan::factory()->make([
                 'amount'            => 10000,
                 'rate'              => 9,
                 'tenure_id'         => Tenure::firstOrCreate(['number_of_months' => 24])->id,
@@ -284,7 +283,7 @@ class AddLoanJobTest extends TestCase
             ])->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertInstanceOf(Loan::class, $loan);
         self::assertNotInstanceOf(Fee::class, $loan->fees->first());
@@ -294,7 +293,7 @@ class AddLoanJobTest extends TestCase
     public function test_can_calculate_total_fees_for_a_given_loan_amount()
     {
         $this->request->merge(
-            factory(Fee::class)
+            Fee::factory()
                 ->make([
                     'amount' => 10000,
                     'fees'   => Fee::select('rate', 'id', 'is_paid_upfront')->get()->toArray(),
@@ -302,7 +301,7 @@ class AddLoanJobTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertEquals(500, $loan->fees->first()->pivot->amount);
         self::assertEquals(5, $loan->fees->first()->pivot->rate);
@@ -317,17 +316,17 @@ class AddLoanJobTest extends TestCase
     {
         // we need same user logged in during loans creation
         $this->request->setUserResolver(function () {
-            return factory(User::class)->create([
+            return User::factory()->create([
                 'branch_id' => Branch::findOrFail(2)->id,
                 'name'      => 'Francis Addai',
             ]);
         });
 
-        $this->request->merge(factory(Loan::class)->make(['user_id' => null])->toArray());
+        $this->request->merge(Loan::factory()->make(['user_id' => null])->toArray());
 
         self::assertEquals(0, Loan::count());
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertInstanceOf(Loan::class, $loan);
         self::assertNotNull($loan->number);
@@ -335,11 +334,11 @@ class AddLoanJobTest extends TestCase
         self::assertEquals(10, strlen($loan->number));
 
         // add a second loan and verify that an appropriate loan number gets assigned
-        $this->request->merge(factory(Loan::class)->make(['user_id' => null])->toArray());
+        $this->request->merge(Loan::factory()->make(['user_id' => null])->toArray());
 
         self::assertCount(1, Loan::all());
 
-        $loan2 = $this->dispatch(new AddLoanJob($this->request));
+        $loan2 = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertInstanceOf(Loan::class, $loan2);
         self::assertNotNull($loan2->number);
@@ -347,20 +346,20 @@ class AddLoanJobTest extends TestCase
         self::assertEquals(10, strlen($loan2->number));
 
         // add 5 more loans
-        factory(Loan::class, 'customer', 21)
+        Loan::factory()->count(21)->customer()
             ->make(['user_id' => null])
             ->each(function (Loan $loan) {
                 $this->request->replace($loan->toArray());
 
-                $this->dispatch(new AddLoanJob($this->request));
+                $this->dispatchSync(new AddLoanJob($this->request));
             });
 
         self::assertCount(23, Loan::all());
 
         // add another one and check whether you'd get the right loan number
-        $this->request->merge(factory(Loan::class)->make(['user_id' => null])->toArray());
+        $this->request->merge(Loan::factory()->make(['user_id' => null])->toArray());
 
-        $loan24 = $this->dispatch(new AddLoanJob($this->request));
+        $loan24 = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertInstanceOf(Loan::class, $loan24);
         self::assertNotNull($loan24->number);
@@ -372,7 +371,7 @@ class AddLoanJobTest extends TestCase
     {
         $this->doesntExpectEvents(LoanCreatedEvent::class);
 
-        $loan = $this->dispatch(new AddLoanJob($this->request, null, false));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request, null, false));
 
         self::assertInstanceOf(User::class, $loan->createdBy);
     }
@@ -383,11 +382,11 @@ class AddLoanJobTest extends TestCase
 
         $this->doesntExpectEvents(LoanCreatedEvent::class);
 
-        $loan = factory(Loan::class, 'staff')->create();
+        $loan = Loan::factory()->staff()->create();
 
         $this->request->merge(['purpose' => 'hello world']);
 
-        $updatedLoan = $this->dispatch(new AddLoanJob($this->request, $loan));
+        $updatedLoan = $this->dispatchSync(new AddLoanJob($this->request, $loan));
 
         self::assertInstanceOf(Loan::class, $updatedLoan);
         self::assertEquals('hello world', $updatedLoan->purpose);
@@ -398,14 +397,14 @@ class AddLoanJobTest extends TestCase
         $this->setAuthenticatedUserForRequest();
 
         $this->request->merge(
-            factory(Loan::class, 'staff')
+            Loan::factory()->staff()
                 ->make([
                     'fees' => [1 => ['rate' => 10, 'id' => 1]],
                 ])
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertTrue($loan->fees->first()->isPaidUpfront());
         self::assertFalse((bool) $loan->fees->first()->pivot->is_paid_upfront);
@@ -416,7 +415,7 @@ class AddLoanJobTest extends TestCase
         $this->setAuthenticatedUserForRequest();
 
         $this->request->merge(
-            factory(Loan::class, 'staff')
+            Loan::factory()->staff()
                 ->make([
                     'fees' => [
                         1 => ['rate' => 5.3, 'id' => 1],
@@ -426,7 +425,7 @@ class AddLoanJobTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         self::assertCount(1, $loan->fees);
     }

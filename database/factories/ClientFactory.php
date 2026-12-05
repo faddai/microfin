@@ -1,10 +1,7 @@
 <?php
 
-/**
- * Author: Francis Addai <me@faddai.com>
- * Date: 28/10/2016
- * Time: 18:30.
- */
+namespace Database\Factories;
+
 use App\Entities\Branch;
 use App\Entities\Client;
 use App\Entities\CorporateClient;
@@ -12,78 +9,62 @@ use App\Entities\Country;
 use App\Entities\GroupClient;
 use App\Entities\IndividualClient;
 use App\Entities\User;
-use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
-/*
- * @var \Illuminate\Database\Eloquent\Factory $factory
- */
-$factory->define(Client::class, function (Faker\Generator $faker) {
-    $relationshipManager = factory(User::class)->create();
-    $country = factory(Country::class)->create();
+class ClientFactory extends Factory
+{
+    protected $model = Client::class;
 
-    return [
-        'email'                => $faker->unique()->safeEmail,
-        'nationality'          => $country->alpha_2_code,
-        'branch_id'            => factory(Branch::class)->create()->id,
-        'relationship_manager' => $relationshipManager->id,
-        'account_balance'      => $faker->numberBetween(2000, 500000),
-    ];
-});
+    public function definition()
+    {
+        $relationshipManager = User::factory()->create();
+        $country = Country::factory()->create();
 
-$factory->define(IndividualClient::class, function (Faker\Generator $faker) {
-    return [
-        'firstname' => $faker->firstName,
-        'lastname'  => $faker->lastName,
-        'gender'    => 'male',
-        'dob'       => Carbon::parse('28 years ago'),
-    ];
-});
+        return [
+            'email'                => $this->faker->unique()->safeEmail,
+            'nationality'          => $country->alpha_2_code,
+            'branch_id'            => Branch::factory()->create()->id,
+            'relationship_manager' => $relationshipManager->id,
+            'account_balance'      => $this->faker->numberBetween(2000, 500000),
+        ];
+    }
 
-$factory->define(CorporateClient::class, function (Faker\Generator $faker) {
-    $companyOwnershipType = trans('company_ownership_types');
+    // individual client
+    public function individual()
+    {
+        return $this->state(function (array $attributes) {
+            $individual = IndividualClient::factory()->create();
 
-    return [
-        'date_of_incorporation'        => Carbon::parse('4 years ago'),
-        'business_registration_number' => $faker->randomNumber(9),
-        'company_ownership_type'       => $companyOwnershipType[array_rand($companyOwnershipType)],
-    ];
-});
+            return [
+                'clientable_id'   => $individual->getKey(),
+                'clientable_type' => $individual->getMorphClass(),
+            ];
+        });
+    }
 
-$factory->define(GroupClient::class, function (Faker\Generator $faker) {
-    return [
-        'date_of_incorporation' => Carbon::parse('3 years ago'),
-    ];
-});
+    // corporate client
+    public function corporate()
+    {
+        return $this->state(function (array $attributes) {
+            $corporate = CorporateClient::factory()->create();
 
-// individual client
-$factory->defineAs(Client::class, 'individual', function (Faker\Generator $faker) use ($factory) {
-    $client = $factory->raw(Client::class);
-    $individual = factory(IndividualClient::class)->create();
+            return [
+                'clientable_id'   => $corporate->getKey(),
+                'clientable_type' => $corporate->getMorphClass(),
+            ];
+        });
+    }
 
-    return array_merge($client, [
-        'clientable_id'   => $individual->getKey(),
-        'clientable_type' => $individual->getMorphClass(),
-    ]);
-});
+    // group client
+    public function group()
+    {
+        return $this->state(function (array $attributes) {
+            $group = GroupClient::factory()->create();
 
-// corporate client
-$factory->defineAs(Client::class, 'corporate', function () use ($factory) {
-    $client = $factory->raw(Client::class);
-    $corporate = factory(CorporateClient::class)->create();
-
-    return array_merge($client, [
-        'clientable_id'   => $corporate->getKey(),
-        'clientable_type' => $corporate->getMorphClass(),
-    ]);
-});
-
-// corporate client
-$factory->defineAs(Client::class, 'group', function () use ($factory) {
-    $group = factory(GroupClient::class)->create();
-    $client = $factory->raw(Client::class);
-
-    return array_merge($client, [
-        'clientable_id'   => $group->getKey(),
-        'clientable_type' => $group->getMorphClass(),
-    ]);
-});
+            return [
+                'clientable_id'   => $group->getKey(),
+                'clientable_type' => $group->getMorphClass(),
+            ];
+        });
+    }
+}

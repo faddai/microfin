@@ -19,13 +19,13 @@ class LoanRepaymentTest extends TestCase
 {
     public function test_able_to_deduct_an_amount_from_client_account_balance()
     {
-        $loan = factory(Loan::class)
-            ->states('approved', 'disbursed')
+        $loan = Loan::factory()
+            ->approved()->disbursed()
             ->create([
-                'client_id' => factory(Client::class)->create(['account_balance' => 400])->id,
+                'client_id' => Client::factory()->create(['account_balance' => 400])->id,
             ]);
 
-        $repayments = $this->dispatch(new GenerateLoanRepaymentScheduleJob($loan));
+        $repayments = $this->dispatchSync(new GenerateLoanRepaymentScheduleJob($loan));
 
         $firstRepayment = $repayments->first();
 
@@ -36,18 +36,16 @@ class LoanRepaymentTest extends TestCase
         self::assertEquals(200, $this->callPrivateMethod($firstRepayment, 'getClientAccountBalance'));
     }
 
-    /**
-     * @expectedException App\Exceptions\InsufficientAccountBalanceException
-     */
-    public function test_deducting_an_amount_that_exceeds_client_account_balance_results_in_an_exception()
+        public function test_deducting_an_amount_that_exceeds_client_account_balance_results_in_an_exception()
     {
-        $loan = factory(Loan::class)
-            ->states('approved', 'disbursed')
+        $this->expectException(\App\Exceptions\InsufficientAccountBalanceException::class);
+        $loan = Loan::factory()
+            ->approved()->disbursed()
             ->create([
-                'client_id' => factory(Client::class, 'individual')->create(['account_balance' => 400])->id,
+                'client_id' => Client::factory()->individual()->create(['account_balance' => 400])->id,
             ]);
 
-        $repayments = $this->dispatch(new GenerateLoanRepaymentScheduleJob($loan));
+        $repayments = $this->dispatchSync(new GenerateLoanRepaymentScheduleJob($loan));
 
         $firstRepayment = $repayments->first();
 
@@ -56,11 +54,10 @@ class LoanRepaymentTest extends TestCase
 
     public function test_that_correct_repayment_status_indicator_is_shown()
     {
-        $loan = factory(Loan::class, 'customer')
-            ->states('approved', 'disbursed')
+        $loan = Loan::factory()->customer()->approved()->disbursed()
             ->create([
                 'disbursed_at'                  => Carbon::parse('Jan 25, 2016'),
-                'client_id'                     => factory(Client::class, 'individual')->create(['account_balance' => 400])->id,
+                'client_id'                     => Client::factory()->individual()->create(['account_balance' => 400])->id,
                 'repayment_plan_id'             => RepaymentPlan::firstOrCreate(['label' => RepaymentPlan::MONTHLY])->id,
                 'amount'                        => 1000,
                 'rate'                          => 4,
@@ -68,9 +65,9 @@ class LoanRepaymentTest extends TestCase
                 'interest_calculation_strategy' => Loan::STRAIGHT_LINE_STRATEGY,
             ]);
 
-        $schedule = $this->dispatch(new GenerateLoanRepaymentScheduleJob($loan));
+        $schedule = $this->dispatchSync(new GenerateLoanRepaymentScheduleJob($loan));
 
-        self::assertEquals(373.33, $schedule->first()->amount, '', 0.1);
+        self::assertEqualsWithDelta(373.33, $schedule->first()->amount, 0.1);
 
         $schedule->each(function (LoanRepayment $repayment) {
             self::assertEquals(
@@ -108,17 +105,17 @@ class LoanRepaymentTest extends TestCase
     {
         $this->setAuthenticatedUserForRequest();
 
-        $client = factory(Client::class, 'individual')->create(['account_balance' => 0]);
+        $client = Client::factory()->individual()->create(['account_balance' => 0]);
 
-        factory(Loan::class, 2)
-            ->states('approved', 'disbursed')
+        Loan::factory()->count(2)
+            ->approved()->disbursed()
             ->make(['client_id' => $client->id, 'tenure_id' => Tenure::whereNumberOfMonths(5)->first()->id])
             ->each(function (Loan $loan, $i) {
                 $loan->fill(['disbursed_at' => Carbon::today()->subWeekdays($i === 1 ? 46 : 24)]);
 
                 $this->request->replace($loan->toArray());
 
-                $this->dispatch(new AddLoanJob($this->request));
+                $this->dispatchSync(new AddLoanJob($this->request));
             });
 
         $this->artisan('microfin:recalibrate-missed-deductions');

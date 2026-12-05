@@ -5,11 +5,20 @@ namespace App\Entities;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Hash;
-use Laratrust\Traits\LaratrustUserTrait;
+use Illuminate\Support\Str;
+use Laratrust\Traits\HasRolesAndPermissions;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class User extends Authenticatable
 {
-    use LaratrustUserTrait;
+    use HasFactory;
+
+    protected static function newFactory()
+    {
+        return \Database\Factories\UserFactory::new();
+    }
+
+    use HasRolesAndPermissions;
     use Notifiable;
 
     /**
@@ -21,7 +30,9 @@ class User extends Authenticatable
         'name', 'email', 'password', 'branch_id', 'last_login', 'is_active',
     ];
 
-    protected $dates = ['last_login'];
+    protected $casts = [
+        'last_login' => 'datetime',
+    ];
 
     /**
      * The attributes that should be hidden for arrays.
@@ -64,14 +75,14 @@ class User extends Authenticatable
     public static function relationshipManagers()
     {
         return self::whereHas('roles', function ($query) {
-            $query->where('name', str_slug(Role::RELATIONSHIP_MANAGER));
+            $query->where('name', Str::slug(Role::RELATIONSHIP_MANAGER));
         })->get();
     }
 
     public static function creditOfficers()
     {
         return self::whereHas('roles', function ($query) {
-            $query->where('name', str_slug(Role::CREDIT_OFFICER));
+            $query->where('name', Str::slug(Role::CREDIT_OFFICER));
         })->get(['id', 'name']);
     }
 

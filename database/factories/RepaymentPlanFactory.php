@@ -1,18 +1,22 @@
 <?php
-/**
- * Author: Francis Addai <me@faddai.com>
- * Date: 20/11/2016
- * Time: 1:01 AM.
- */
+
+namespace Database\Factories;
+
 use App\Entities\RepaymentPlan;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
-/* @var \Illuminate\Database\Eloquent\Factory $factory **/
-$factory->define(RepaymentPlan::class, function () {
-    $plans = [
-        ['number_of_days' => 5, 'label' => RepaymentPlan::WEEKLY, 'number_of_repayments_per_month' => 4],
-        ['number_of_days' => 10, 'label' => RepaymentPlan::FORTNIGHTLY, 'number_of_repayments_per_month' => 2],
-        ['number_of_days' => 20, 'label' => RepaymentPlan::MONTHLY, 'number_of_repayments_per_month' => 1],
-    ];
+class RepaymentPlanFactory extends Factory
+{
+    protected $model = RepaymentPlan::class;
 
-    return $plans[array_rand($plans)];
-});
+    public function definition()
+    {
+        $plans = [
+            ['number_of_days' => 5, 'label' => RepaymentPlan::WEEKLY, 'number_of_repayments_per_month' => 4],
+            ['number_of_days' => 10, 'label' => RepaymentPlan::FORTNIGHTLY, 'number_of_repayments_per_month' => 2],
+            ['number_of_days' => 20, 'label' => RepaymentPlan::MONTHLY, 'number_of_repayments_per_month' => 1],
+        ];
+
+        return $plans[array_rand($plans)];
+    }
+}

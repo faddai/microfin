@@ -56,7 +56,7 @@ class RestructureLoanJobTest extends TestCase
 
         $restructure = $this->restructureLoan($loan);
 
-        $declinedLoan = $this->dispatch(new DeclineLoanJob($this->request, $restructure));
+        $declinedLoan = $this->dispatchSync(new DeclineLoanJob($this->request, $restructure));
 
         $loan = $loan->fresh();
 
@@ -92,7 +92,7 @@ class RestructureLoanJobTest extends TestCase
     private function createLoanApplication(array $data = [])
     {
         $this->request->merge(
-            factory(Loan::class, 'customer')
+            Loan::factory()->customer()
                 ->make([
                     'amount'       => 1000,
                     'rate'         => 5,
@@ -104,13 +104,13 @@ class RestructureLoanJobTest extends TestCase
 
         $this->request->merge($data);
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         $this->approveAndDisburseLoan($loan);
 
         $loan->client()->update(['account_balance' => 0]);
 
-        $this->dispatch(new DeductRepaymentForLoansWithMissedDeductionWindowJob());
+        $this->dispatchSync(new DeductRepaymentForLoansWithMissedDeductionWindowJob());
 
         $loan = $loan->fresh('schedule');
 
@@ -133,6 +133,6 @@ class RestructureLoanJobTest extends TestCase
 
         $this->request->merge($data);
 
-        return $this->dispatch(new RestructureLoanJob($this->request, $loan));
+        return $this->dispatchSync(new RestructureLoanJob($this->request, $loan));
     }
 }

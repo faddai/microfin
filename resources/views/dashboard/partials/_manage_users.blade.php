@@ -24,9 +24,9 @@
                 <tr>
                     <td>{{ $loop->iteration }}</td>
                     <td>{{ $user->name }}</td>
-                    <td>{{ $user->email or 'N/A'}}</td>
+                    <td>{{ $user->email ?? 'N/A'}}</td>
                     <td>{{ $user->roles->count() ? $user->roles->implode('display_name', ', ') : 'N/A' }}</td>
-                    <td>{{ $user->branch->name or 'N/A'}}</td>
+                    <td>{{ $user->branch->name ?? 'N/A'}}</td>
                     <td>{{ $user->last_login ? $user->last_login->diffForHumans() : 'N/A'}}</td>
                     <td>
                         <div class="btn-group" role="button">

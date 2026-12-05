@@ -2,9 +2,9 @@
 
 namespace App\Entities;
 
-use Laratrust\LaratrustPermission;
+use Laratrust\Models\Permission as LaratrustPermissionBase;
 
-class Permission extends LaratrustPermission
+class Permission extends LaratrustPermissionBase
 {
     const VIEW_USER = 'view.user';
     const CREATE_USER = 'create.user';

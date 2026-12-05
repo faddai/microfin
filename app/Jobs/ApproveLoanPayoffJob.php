@@ -125,7 +125,7 @@ class ApproveLoanPayoffJob
             'entries'   => $entries,
         ]);
 
-        $this->dispatchNow(new AddLedgerTransactionJob($transaction));
+        $this->dispatchSync(new AddLedgerTransactionJob($transaction));
     }
 
     /**
@@ -144,14 +144,14 @@ class ApproveLoanPayoffJob
         // bool flag: treat this as a nominal entry, don't post this transaction to the ledger
         // doesn't trigger repayment deductions
         // manually withdraw the deposited amount from Client account after recording the transaction
-        if ($this->dispatch(new AddClientDepositJob($this->request, $this->payoff->loan->client, true))) {
+        if ($this->dispatchSync(new AddClientDepositJob($this->request, $this->payoff->loan->client, true))) {
             $this->request->merge([
                 'cr'        => 0,
                 'dr'        => $this->request->get('cr'),
                 'narration' => str_replace('deposit', 'withdrawal', $this->request->get('narration')),
             ]);
 
-            $this->dispatch(new AddClientWithdrawalJob($this->request, $this->payoff->loan->client, true));
+            $this->dispatchSync(new AddClientWithdrawalJob($this->request, $this->payoff->loan->client, true));
         }
     }
 
@@ -159,7 +159,7 @@ class ApproveLoanPayoffJob
     {
         $loan = $this->payoff->loan;
 
-        $this->dispatch(new AddLoanStatementEntryJob(new Request([
+        $this->dispatchSync(new AddLoanStatementEntryJob(new Request([
             'cr'         => $this->amounts->sum(),
             'narration'  => sprintf('Loan payoff - %s', $loan->number),
             'value_date' => Carbon::now(),

@@ -24,13 +24,13 @@ class ApproveLoanJobTest extends TestCase
 
         $this->setAuthenticatedUserForRequest(Permission::APPROVE_LOAN);
 
-        $this->request->merge(factory(Loan::class)->make()->toArray());
+        $this->request->merge(Loan::factory()->make()->toArray());
 
-        $loan = $this->dispatch(new AddLoanJob($this->request));
+        $loan = $this->dispatchSync(new AddLoanJob($this->request));
 
         $this->expectsEvents(LoanApprovedEvent::class);
 
-        $this->dispatch(new ApproveLoanJob($this->request, $loan));
+        $this->dispatchSync(new ApproveLoanJob($this->request, $loan));
 
         self::assertNotNull($loan->approver_id);
         self::assertNotNull($loan->maturity_date);

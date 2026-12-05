@@ -21,7 +21,7 @@ class UnApprovedTransactionsController extends Controller
     public function store(AddLedgerTransactionFormRequest $request)
     {
         try {
-            $this->dispatch(new AddUnapprovedLedgerTransactionJob($request));
+            $this->dispatchSync(new AddUnapprovedLedgerTransactionJob($request));
         } catch (LedgerEntryException $exception) {
             logger()->error('Error occurred, could not save ledger transaction', compact('exception'));
 

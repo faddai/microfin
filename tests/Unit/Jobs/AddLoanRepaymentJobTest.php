@@ -19,17 +19,17 @@ class AddLoanRepaymentJobTest extends TestCase
      */
     public function test_not_able_to_deduct_repayment_for_an_unapproved_loan()
     {
-        $loan = factory(Loan::class)->create([
+        $loan = Loan::factory()->create([
             'amount'    => 3000,
             'rate'      => 2.5,
-            'client_id' => factory(Client::class)->create(['account_balance' => 4000])->id,
+            'client_id' => Client::factory()->create(['account_balance' => 4000])->id,
         ]);
 
         $this->request->merge(
-            factory(LoanRepayment::class)->make(['loan_id' => $loan->id])->toArray()
+            LoanRepayment::factory()->make(['loan_id' => $loan->id])->toArray()
         );
 
-        $repayment = $this->dispatch(new AddLoanRepaymentJob($this->request));
+        $repayment = $this->dispatchSync(new AddLoanRepaymentJob($this->request));
 
         self::assertInstanceOf(LoanRepayment::class, $repayment);
         self::assertNull($repayment->repayment_timestamp);

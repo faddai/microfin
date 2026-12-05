@@ -13,9 +13,17 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Loan extends Model
 {
+    use HasFactory;
+
+    protected static function newFactory()
+    {
+        return \Database\Factories\LoanFactory::new();
+    }
+
     const PENDING = 'pending';
     const APPROVED = 'approved';
     const DISBURSED = 'disbursed';
@@ -36,7 +44,12 @@ class Loan extends Model
         'created_at',
     ];
 
-    protected $dates = ['start_date', 'maturity_date', 'approved_at', 'disbursed_at'];
+    protected $casts = [
+        'start_date' => 'datetime',
+        'maturity_date' => 'datetime',
+        'approved_at' => 'datetime',
+        'disbursed_at' => 'datetime',
+    ];
 
     /**
      * @param Builder $query

@@ -31,7 +31,7 @@ class LoansController extends Controller
     {
         $request->merge(['status' => 'pending']);
 
-        $loans = $this->dispatch(new LoanSearchJob($request));
+        $loans = $this->dispatchSync(new LoanSearchJob($request));
 
         return view('dashboard.loans.index', compact('loans'));
     }
@@ -66,7 +66,7 @@ class LoansController extends Controller
     public function store(Requests\AddLoanFormRequest $request)
     {
         try {
-            $this->dispatch(new AddLoanJob($request));
+            $this->dispatchSync(new AddLoanJob($request));
         } catch (\Exception $exception) {
             logger()->error('Loan could not be created', compact('exception'));
 
@@ -101,10 +101,10 @@ class LoansController extends Controller
         try {
             if ($request->has('restructure')) {
                 $message = 'Restructure successful. A new Loan has been created pending approval.';
-                $this->dispatch(new RestructureLoanJob($request, $loan));
+                $this->dispatchSync(new RestructureLoanJob($request, $loan));
             } else {
                 $message = 'The loan been updated';
-                $this->dispatch(new AddLoanJob($request, $loan));
+                $this->dispatchSync(new AddLoanJob($request, $loan));
             }
 
             flash()->success($message);
@@ -129,7 +129,7 @@ class LoansController extends Controller
     public function regenerateRepaymentSchedule(Loan $loan)
     {
         try {
-            $this->dispatch(new GenerateLoanRepaymentScheduleJob($loan, true));
+            $this->dispatchSync(new GenerateLoanRepaymentScheduleJob($loan, true));
         } catch (\Exception $exception) {
             logger()->error('An error occurred while regenerating repayment schedule', compact('exception'));
         }
@@ -148,7 +148,7 @@ class LoansController extends Controller
      */
     public function search(Request $request)
     {
-        $loans = $this->dispatch(new LoanSearchJob($request));
+        $loans = $this->dispatchSync(new LoanSearchJob($request));
 
         $view = $request->get('status') === Loan::PENDING ? 'index' : $request->get('status');
 
@@ -170,7 +170,7 @@ class LoansController extends Controller
             'orientation' => 'landscape',
         ];
 
-        $schedule = $this->dispatch(new GetDataForLoanScheduleExport($request, $loan));
+        $schedule = $this->dispatchSync(new GetDataForLoanScheduleExport($request, $loan));
 
         return $this->export($request, $schedule, $options);
     }
@@ -190,7 +190,7 @@ class LoansController extends Controller
             'orientation' => 'landscape',
         ];
 
-        $statement = $this->dispatch(new GetDataForLoanStatementExport($request, $loan));
+        $statement = $this->dispatchSync(new GetDataForLoanStatementExport($request, $loan));
 
         return $this->export($request, $statement, $options);
     }

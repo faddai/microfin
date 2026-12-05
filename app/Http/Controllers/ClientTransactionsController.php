@@ -15,7 +15,7 @@ class ClientTransactionsController extends Controller
     {
         $clients = Client::with('clientable')->get();
         $ledgers = LedgerCategory::getBankOrCashLedgers();
-        $transactions = $this->dispatch(new GetClientTransactionsJob($request));
+        $transactions = $this->dispatchSync(new GetClientTransactionsJob($request));
 
         return view('dashboard.client_transactions.index', compact('clients', 'ledgers', 'transactions'));
     }
@@ -26,7 +26,7 @@ class ClientTransactionsController extends Controller
         $options['view'] = 'pdf.client_transactions';
         $options['dataKey'] = 'transactions';
 
-        $transactions = $this->dispatch(new GetDataForClientTransactionsExport($request, $client));
+        $transactions = $this->dispatchSync(new GetDataForClientTransactionsExport($request, $client));
 
         if (!$transactions->count()) {
             throw new NoDataAvailableForExportException();

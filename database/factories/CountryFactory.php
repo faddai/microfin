@@ -1,16 +1,21 @@
 <?php
-/**
- * Author: Francis Addai <me@faddai.com>
- * Date: 07/11/2016
- * Time: 15:17.
- */
 
-/** @var \Illuminate\Database\Eloquent\Factory $factory */
-$factory->define(\App\Entities\Country::class, function (\Faker\Generator $faker) {
-    return [
-        'name'         => $faker->country,
-        'alpha_2_code' => $faker->countryCode,
-        'alpha_3_code' => $faker->countryISOAlpha3,
-        'nationality'  => $faker->country,
-    ];
-});
+namespace Database\Factories;
+
+use App\Entities\Country;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+class CountryFactory extends Factory
+{
+    protected $model = Country::class;
+
+    public function definition()
+    {
+        return [
+            'name'         => $this->faker->country,
+            'alpha_2_code' => $this->faker->countryCode,
+            'alpha_3_code' => $this->faker->countryISOAlpha3,
+            'nationality'  => $this->faker->country,
+        ];
+    }
+}

@@ -9,6 +9,7 @@ use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class Controller extends BaseController
 {
@@ -24,7 +25,7 @@ class Controller extends BaseController
     public function export(Request $request, Collection $data, array $options = [])
     {
         $format = $request->get('format');
-        $filename = $options['filename'] ?? md5(str_random());
+        $filename = $options['filename'] ?? md5(Str::random());
         $view = $options['view'] ?? '';
         $dataKey = $options['dataKey'] ?? 'data';
 
@@ -36,7 +37,7 @@ class Controller extends BaseController
 
         switch ($format) {
             case 'csv':
-                return $this->dispatch(new ExportDataToCsvJob($data, $filename));
+                return $this->dispatchSync(new ExportDataToCsvJob($data, $filename));
                 break;
 
             case 'pdf':

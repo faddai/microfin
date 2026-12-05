@@ -14,5 +14,5 @@
     </a>
 @endsection
 @section('content')
-    @include('dashboard.reports.loans.'. $report->get('view', str_slug(request()->segment(3), '_')))
+    @include('dashboard.reports.loans.'. $report->get('view', Str::slug(request()->segment(3), '_')))
 @endsection

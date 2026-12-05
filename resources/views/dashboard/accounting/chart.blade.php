@@ -90,7 +90,7 @@ $counter = 1;
                                 <option value="">-- Select Category type --</option>
                                  @foreach($ledgerCategoryTypes as $type)
                                     <option value="{{ $type }}">
-                                        {{ str_contains($type, 'liab') ? 'Liability' : ucfirst($type) }}
+                                        {{ Str::contains($type, 'liab') ? 'Liability' : ucfirst($type) }}
                                     </option>
                                 @endforeach
                             </select>

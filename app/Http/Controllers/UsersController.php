@@ -20,7 +20,7 @@ class UsersController extends Controller
     public function store(AddUserFormRequest $request)
     {
         try {
-            $this->dispatch(new AddUserJob($request));
+            $this->dispatchSync(new AddUserJob($request));
         } catch (\Exception $e) {
             logger()->error("User couldn't be added", ['error' => $e->getMessage()]);
 
@@ -57,7 +57,7 @@ class UsersController extends Controller
     public function update(AddUserFormRequest $request, User $user)
     {
         try {
-            $this->dispatch(new AddUserJob($request, $user));
+            $this->dispatchSync(new AddUserJob($request, $user));
         } catch (\Exception $e) {
             logger()->error('User update failed', ['error' => $e->getMessage()]);
 

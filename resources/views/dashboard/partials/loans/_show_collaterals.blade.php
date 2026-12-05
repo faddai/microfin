@@ -20,8 +20,8 @@
                 @foreach($loan->collaterals as $guarantor)
                     <tr>
                         <td>{{ $loop->iteration }}</td>
-                        <td>{{ $guarantor->label or 'n/a' }}</td>
-                        <td>{{ $guarantor->market_value or 'n/a' }}</td>
+                        <td>{{ $guarantor->label ?? 'n/a' }}</td>
+                        <td>{{ $guarantor->market_value ?? 'n/a' }}</td>
                     </tr>
                 @endforeach
             @else

@@ -10,12 +10,22 @@ namespace App\Entities\Accounting;
 use App\Entities\Branch;
 use App\Entities\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class LedgerTransaction extends Model
 {
+    use HasFactory;
+
+    protected static function newFactory()
+    {
+        return \Database\Factories\Accounting\LedgerTransactionFactory::new();
+    }
+
     protected $fillable = ['uuid', 'branch_id', 'user_id', 'value_date', 'loan_id'];
 
-    protected $dates = ['value_date'];
+    protected $casts = [
+        'value_date' => 'datetime',
+    ];
 
     /**
      * @return string
