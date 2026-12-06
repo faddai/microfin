@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Entities\Role;
 use App\Entities\User;
 use App\Http\Requests\AddUserFormRequest;
-use App\Jobs\AddUserJob;
+use App\Actions\UserCreator;
 use Illuminate\Http\Request;
 
 class UsersController extends Controller
@@ -20,7 +20,7 @@ class UsersController extends Controller
     public function store(AddUserFormRequest $request)
     {
         try {
-            $this->dispatchSync(new AddUserJob($request));
+            UserCreator::run($request);
         } catch (\Exception $e) {
             logger()->error("User couldn't be added", ['error' => $e->getMessage()]);
 
@@ -57,7 +57,7 @@ class UsersController extends Controller
     public function update(AddUserFormRequest $request, User $user)
     {
         try {
-            $this->dispatchSync(new AddUserJob($request, $user));
+            UserCreator::run($request, $user);
         } catch (\Exception $e) {
             logger()->error('User update failed', ['error' => $e->getMessage()]);
 

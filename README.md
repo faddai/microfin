@@ -11,7 +11,7 @@ These instructions will get you a copy of the project up and running on your loc
 
 ### Prerequisites
 
-* PHP ^8.2 with the `mbstring`, `xml`, `sqlite3`, `curl`, `zip`, `bcmath`, `intl` and `gd` extensions
+* PHP ^8.3 with the `mbstring`, `xml`, `sqlite3`, `curl`, `zip`, `bcmath`, `intl` and `gd` extensions
 * [Composer](https://getcomposer.org/doc/00-intro.md) 2.x
 * A database: SQLite (simplest for local development) or MySQL
 

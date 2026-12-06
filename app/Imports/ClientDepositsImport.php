@@ -5,8 +5,7 @@ namespace App\Imports;
 use App\Entities\Accounting\Ledger;
 use App\Entities\Branch;
 use App\Entities\Client;
-use App\Jobs\AddClientDepositJob;
-use Illuminate\Foundation\Bus\DispatchesJobs;
+use App\Actions\ClientDepositCreator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\ToCollection;
@@ -14,8 +13,6 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
 class ClientDepositsImport implements ToCollection, WithHeadingRow
 {
-    use DispatchesJobs;
-
     /**
      * @var Request
      */
@@ -56,7 +53,7 @@ class ClientDepositsImport implements ToCollection, WithHeadingRow
                 return $this->request->user();
             });
 
-            $this->dispatchSync(new AddClientDepositJob($request, $txn->client));
+            ClientDepositCreator::run($request, $txn->client);
 
             logger('Transaction', $txn->toArray());
         });

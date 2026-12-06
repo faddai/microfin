@@ -6,7 +6,7 @@
  * Time: 23:14.
  */
 use App\Entities\User;
-use App\Jobs\AddClientJob;
+use App\Actions\ClientCreator;
 use Tests\TestCase;
 
 class ClientsControllerTest extends TestCase
@@ -61,7 +61,7 @@ class ClientsControllerTest extends TestCase
         ])->map(function (array $client) {
             $this->request->replace($client);
 
-            return $this->dispatchSync(new AddClientJob($this->request));
+            return ClientCreator::run($this->request);
         });
     }
 
@@ -71,7 +71,7 @@ class ClientsControllerTest extends TestCase
 
         $this->request->merge(['type' => 'individual', 'account_number' => 3333]);
 
-        $client = $this->dispatchSync(new AddClientJob($this->request));
+        $client = ClientCreator::run($this->request);
 
         // search for client with account number containing 33 and since there's only a single
         // occurrence of such client, get redirected to view the client's details
@@ -87,7 +87,7 @@ class ClientsControllerTest extends TestCase
 
         $this->request->merge(['type' => 'individual', 'account_number' => 3333]);
 
-        $client = $this->dispatchSync(new AddClientJob($this->request));
+        $client = ClientCreator::run($this->request);
 
         $this->actingAs(User::factory()->create())
             ->get('clients/'.$client['id'])

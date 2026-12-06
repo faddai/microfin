@@ -8,8 +8,8 @@
     "license": "MIT",
     "type": "project",
     "require": {
-        "php": "^8.2",
-        "laravel/framework": "12.*",
+        "php": "^8.3",
+        "laravel/framework": "^13.0",
         "doctrine/dbal": "^3.0",
         "laracasts/flash": "^3.0",
         "santigarcor/laratrust": "^8.0",
@@ -20,7 +20,7 @@
         "league/csv": "^9.0",
         "maatwebsite/excel": "^3.1",
         "barryvdh/laravel-dompdf": "^3.0",
-        "laravel/tinker": "^2.0",
+        "laravel/tinker": "^3.0",
         "nyholm/psr7": "^1.0",
         "php-http/message-factory": "^1.0",
         "laravel/ui": "^4.0"
@@ -33,7 +33,7 @@
         "symfony/dom-crawler": "^7.0",
         "phpmd/phpmd": "^2.4",
         "filp/whoops": "~2.0",
-        "barryvdh/laravel-debugbar": "^3.1"
+        "barryvdh/laravel-debugbar": "^4.0"
     },
     "autoload": {
         "classmap": [

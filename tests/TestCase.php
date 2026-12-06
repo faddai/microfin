@@ -12,8 +12,8 @@ use App\Entities\Loan;
 use App\Entities\Permission;
 use App\Entities\Role;
 use App\Entities\User;
-use App\Jobs\ApproveLoanJob;
-use App\Jobs\DisburseLoanJob;
+use App\Actions\LoanApprover;
+use App\Actions\LoanDisburser;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Bus\DispatchesJobs;
@@ -24,8 +24,7 @@ use Illuminate\Support\Str;
 
 abstract class TestCase extends BaseTestCase
 {
-    use DispatchesJobs, CreatesApplication;
-
+    use CreatesApplication;
     /**
      * @var Request
      */
@@ -215,7 +214,7 @@ abstract class TestCase extends BaseTestCase
 
         !$request->user() && $this->setAuthenticatedUserForRequest();
 
-        return $this->dispatchSync(new DisburseLoanJob($request, $this->dispatchSync(new ApproveLoanJob($request, $loan))));
+        return LoanDisburser::run($request, LoanApprover::run($request, $loan));
     }
 
     /**

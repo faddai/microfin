@@ -7,15 +7,12 @@
 
 namespace App\Console\Commands;
 
-use App\Jobs\PostDailyInterestAccruedToGeneralLedgerJob;
+use App\Actions\DailyAccruedInterestPoster;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
-use Illuminate\Foundation\Bus\DispatchesJobs;
 
 class PostDailyInterestAccruedToGeneralLedgerCommand extends Command
 {
-    use DispatchesJobs;
-
     /**
      * The name and signature of the console command.
      *
@@ -41,7 +38,7 @@ class PostDailyInterestAccruedToGeneralLedgerCommand extends Command
 
         $this->info('Posting accrued daily interest');
 
-        $processed = $this->dispatchSync(new PostDailyInterestAccruedToGeneralLedgerJob($date));
+        $processed = DailyAccruedInterestPoster::run($date);
 
         $this->info('Total loans processed: '.$processed);
     }

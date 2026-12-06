@@ -7,6 +7,7 @@
 
 namespace App\Jobs;
 
+use App\Actions\LoanStatementEntryCreator;
 use App\Entities\Fee;
 use App\Entities\Loan;
 use App\Entities\LoanRepayment;
@@ -14,7 +15,7 @@ use App\Entities\LoanStatement;
 use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Foundation\Bus\DispatchesJobs;
+use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Http\Request;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
@@ -23,7 +24,7 @@ use Illuminate\Support\Str;
 
 class PostAccruedReceivablesToLoanAccountStatementJob implements ShouldQueue
 {
-    use InteractsWithQueue, Queueable, SerializesModels, DispatchesJobs;
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     /**
      * @var Loan
@@ -74,7 +75,7 @@ class PostAccruedReceivablesToLoanAccountStatementJob implements ShouldQueue
                             'created_at' => $repayment->due_date,
                         ]);
 
-                        $this->dispatchSync(new AddLoanStatementEntryJob($request, $repayment->loan));
+                        LoanStatementEntryCreator::run($request, $repayment->loan);
 
                         $posted++;
                     }
@@ -86,12 +87,12 @@ class PostAccruedReceivablesToLoanAccountStatementJob implements ShouldQueue
                         })
                         ->each(function (Fee $fee) use ($repayment, &$posted) {
                             if ($fee->pivot->amount > 0) {
-                                $this->dispatchSync(new AddLoanStatementEntryJob(new Request([
+                                LoanStatementEntryCreator::run(new Request([
                                     'narration'  => $fee->name,
                                     'dr'         => $fee->pivot->amount / $repayment->loan->tenure->number_of_months,
                                     'value_date' => $repayment->due_date,
                                     'created_at' => $repayment->due_date,
-                                ]), $repayment->loan));
+                                ]), $repayment->loan);
 
                                 $posted++;
                             }

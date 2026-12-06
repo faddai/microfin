@@ -8,8 +8,8 @@ use App\Entities\Client;
 use App\Entities\ClientTransaction;
 use App\Entities\Loan;
 use App\Entities\Tenure;
-use App\Jobs\AutomatedLoanRepaymentJob;
-use App\Jobs\GenerateLoanRepaymentScheduleJob;
+use App\Actions\AutomatedLoanRepayment;
+use App\Actions\LoanRepaymentScheduleGenerator;
 use Tests\TestCase;
 
 class PostDeductedLoanRepaymentAmountToClientTransactionsTest extends TestCase
@@ -24,12 +24,12 @@ class PostDeductedLoanRepaymentAmountToClientTransactionsTest extends TestCase
                 'client_id' => Client::factory()->individual()->create(['account_balance' => 3000])->id,
             ]);
 
-        $this->dispatchSync(new GenerateLoanRepaymentScheduleJob($loan));
+        LoanRepaymentScheduleGenerator::run($loan);
 
         self::assertCount(1, Loan::running());
         self::assertEquals(2500, $loan->schedule->first()->amount);
 
-        $this->dispatchSync(new AutomatedLoanRepaymentJob($loan->schedule->first()->due_date));
+        AutomatedLoanRepayment::run($loan->schedule->first()->due_date);
 
         self::assertInstanceOf(ClientTransaction::class, $loan->client->transactions->first());
         self::assertEquals(2500, $loan->client->transactions->first()->dr);

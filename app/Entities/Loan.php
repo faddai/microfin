@@ -8,7 +8,7 @@
 namespace App\Entities;
 
 use App\Entities\InterestCalculations\LoanInterestCalculationStrategyInterface;
-use App\Jobs\GenerateLoanRepaymentScheduleJob;
+use App\Actions\LoanRepaymentScheduleGenerator;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -682,7 +682,7 @@ class Loan extends Model
      * Get loan maturity date.
      *
      * Loan matures from the time it is disbursed + grace period if applicable + the tenure selected by Client
-     * Currently, this calculation is handled by @see GenerateLoanRepaymentScheduleJob so the due_date of the last
+     * Currently, this calculation is handled by @see LoanRepaymentScheduleGenerator so the due_date of the last
      * repayment is used
      *
      * @return Carbon|string
