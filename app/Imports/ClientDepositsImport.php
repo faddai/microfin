@@ -5,7 +5,7 @@ namespace App\Imports;
 use App\Entities\Accounting\Ledger;
 use App\Entities\Branch;
 use App\Entities\Client;
-use App\Actions\AddClientDepositAction;
+use App\Actions\ClientDepositCreator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\ToCollection;
@@ -53,7 +53,7 @@ class ClientDepositsImport implements ToCollection, WithHeadingRow
                 return $this->request->user();
             });
 
-            AddClientDepositAction::run($request, $txn->client);
+            ClientDepositCreator::run($request, $txn->client);
 
             logger('Transaction', $txn->toArray());
         });

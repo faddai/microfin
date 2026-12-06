@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use App\Actions\AddLedgerEntryAction;
+use App\Actions\LedgerEntryCreator;
 use App\Entities\Accounting\LedgerTransaction;
 use App\Exceptions\UnbalancedLedgerEntryException;
 use Illuminate\Bus\Queueable;
@@ -66,7 +66,7 @@ class AddLedgerTransactionJob implements ShouldQueue
             $this->ledgerEntries->each(function ($entry) {
                 $entry = collect($entry);
 
-                AddLedgerEntryAction::run(new Request([
+                LedgerEntryCreator::run(new Request([
                     'transaction_id' => $this->transaction->uuid,
                     'dr'             => $entry->get('dr', 0),
                     'cr'             => $entry->get('cr', 0),

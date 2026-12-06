@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Actions\DeductRepaymentForLoansWithMissedDeductionWindowAction;
+use App\Actions\MissedWindowRepaymentDeductor;
 use Illuminate\Console\Command;
 
 class DeductRepaymentForLoansWithMissedDeductionWindowCommand extends Command
@@ -28,7 +28,7 @@ class DeductRepaymentForLoansWithMissedDeductionWindowCommand extends Command
      */
     public function handle()
     {
-        DeductRepaymentForLoansWithMissedDeductionWindowAction::run();
+        MissedWindowRepaymentDeductor::run();
 
         $this->info('Deductions have finished processing');
     }

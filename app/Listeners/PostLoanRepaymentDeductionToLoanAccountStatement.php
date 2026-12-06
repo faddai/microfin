@@ -8,7 +8,7 @@
 namespace App\Listeners;
 
 use App\Events\LoanRepaymentDeductedEvent;
-use App\Actions\AddLoanStatementEntryAction;
+use App\Actions\LoanStatementEntryCreator;
 use Illuminate\Http\Request;
 
 class PostLoanRepaymentDeductionToLoanAccountStatement
@@ -36,7 +36,7 @@ class PostLoanRepaymentDeductionToLoanAccountStatement
         if ($totalPaid > 0) {
             logger('Add repayment deduction to loan statement', array_merge($request->all(), ['loan_id' => $event->currentRepaymentDeduction->loan->id]));
 
-            return AddLoanStatementEntryAction::run($request, $event->currentRepaymentDeduction->loan);
+            return LoanStatementEntryCreator::run($request, $event->currentRepaymentDeduction->loan);
         }
     }
 }

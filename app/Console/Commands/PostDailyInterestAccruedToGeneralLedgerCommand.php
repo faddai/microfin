@@ -7,7 +7,7 @@
 
 namespace App\Console\Commands;
 
-use App\Actions\PostDailyInterestAccruedToGeneralLedgerAction;
+use App\Actions\DailyAccruedInterestPoster;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 
@@ -38,7 +38,7 @@ class PostDailyInterestAccruedToGeneralLedgerCommand extends Command
 
         $this->info('Posting accrued daily interest');
 
-        $processed = PostDailyInterestAccruedToGeneralLedgerAction::run($date);
+        $processed = DailyAccruedInterestPoster::run($date);
 
         $this->info('Total loans processed: '.$processed);
     }

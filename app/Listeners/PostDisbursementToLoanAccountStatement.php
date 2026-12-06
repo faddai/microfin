@@ -8,7 +8,7 @@
 namespace App\Listeners;
 
 use App\Events\LoanDisbursedEvent;
-use App\Actions\AddLoanStatementEntryAction;
+use App\Actions\LoanStatementEntryCreator;
 use App\Jobs\PostAccruedReceivablesToLoanAccountStatementJob;
 use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Http\Request;
@@ -23,7 +23,7 @@ class PostDisbursementToLoanAccountStatement
         DB::transaction(function () use ($event) {
             $loan = $event->loan;
 
-            AddLoanStatementEntryAction::run(new Request([
+            LoanStatementEntryCreator::run(new Request([
                 'dr'         => $loan->amount,
                 'narration'  => 'Loan disbursed',
                 'value_date' => $loan->disbursed_at,

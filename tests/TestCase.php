@@ -12,8 +12,8 @@ use App\Entities\Loan;
 use App\Entities\Permission;
 use App\Entities\Role;
 use App\Entities\User;
-use App\Actions\ApproveLoanAction;
-use App\Actions\DisburseLoanAction;
+use App\Actions\LoanApprover;
+use App\Actions\LoanDisburser;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Bus\DispatchesJobs;
@@ -214,7 +214,7 @@ abstract class TestCase extends BaseTestCase
 
         !$request->user() && $this->setAuthenticatedUserForRequest();
 
-        return DisburseLoanAction::run($request, ApproveLoanAction::run($request, $loan));
+        return LoanDisburser::run($request, LoanApprover::run($request, $loan));
     }
 
     /**

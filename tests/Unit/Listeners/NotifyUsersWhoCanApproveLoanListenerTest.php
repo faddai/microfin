@@ -6,7 +6,7 @@
  */
 use App\Entities\Loan;
 use App\Entities\Role;
-use App\Actions\AddLoanAction;
+use App\Actions\LoanCreator;
 use App\Notifications\NewLoanCreatedNotification;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -23,7 +23,7 @@ class NotifyUsersWhoCanApproveLoanListenerTest extends TestCase
 
         $this->request->merge(Loan::factory()->make()->toArray());
 
-        AddLoanAction::run($this->request);
+        LoanCreator::run($this->request);
 
         Notification::assertSentTo($approvers, NewLoanCreatedNotification::class);
     }
@@ -43,7 +43,7 @@ class NotifyUsersWhoCanApproveLoanListenerTest extends TestCase
             'client_id' => $loan->client->id,
         ])->toArray());
 
-        AddLoanAction::run($this->request, $loan);
+        LoanCreator::run($this->request, $loan);
 
         Notification::assertNotSentTo($approver, NewLoanCreatedNotification::class);
     }

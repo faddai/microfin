@@ -10,8 +10,8 @@ use App\Entities\Tenure;
 use App\Entities\User;
 use App\Events\LoanApprovedEvent;
 use App\Events\LoanCreatedEvent;
-use App\Actions\AddLoanAction;
-use App\Actions\ApproveLoanAction;
+use App\Actions\LoanCreator;
+use App\Actions\LoanApprover;
 use Carbon\Carbon;
 use Tests\TestCase;
 
@@ -30,9 +30,9 @@ class LoanRepaymentsControllerTest extends TestCase
 
                 $this->expectsEvents(LoanCreatedEvent::class, LoanApprovedEvent::class);
 
-                $loan = AddLoanAction::run($this->request);
+                $loan = LoanCreator::run($this->request);
 
-                ApproveLoanAction::run($this->request, $loan);
+                LoanApprover::run($this->request, $loan);
             });
 
         $this->actingAs(User::factory()->create())

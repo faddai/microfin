@@ -10,7 +10,7 @@ namespace App\Listeners;
 use App\Entities\Accounting\Ledger;
 use App\Entities\Loan;
 use App\Events\LoanDisbursedEvent;
-use App\Actions\AddClientDepositAction;
+use App\Actions\ClientDepositCreator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -57,6 +57,6 @@ class CreditClientAccountWithDisbursedAmount
             return $loan->disbursedBy;
         });
 
-        return AddClientDepositAction::run($request, $loan->client, true);
+        return ClientDepositCreator::run($request, $loan->client, true);
     }
 }

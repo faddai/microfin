@@ -2,7 +2,7 @@
 
 namespace App\Listeners;
 
-use App\Actions\AddUserAction;
+use App\Actions\UserCreator;
 use Carbon\Carbon;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -20,6 +20,6 @@ class RecordUserLastSuccessfulLogin implements ShouldQueue
      */
     public function handle(Login $event)
     {
-        AddUserAction::run(new Request(['last_login' => Carbon::now()]), $event->user);
+        UserCreator::run(new Request(['last_login' => Carbon::now()]), $event->user);
     }
 }

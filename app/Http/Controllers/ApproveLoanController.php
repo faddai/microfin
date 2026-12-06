@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Entities\Loan;
-use App\Actions\ApproveLoanAction;
-use App\Queries\LoanSearchQuery;
+use App\Actions\LoanApprover;
+use App\Queries\LoanSearch;
 use Illuminate\Http\Request;
 
 class ApproveLoanController extends Controller
@@ -12,7 +12,7 @@ class ApproveLoanController extends Controller
     public function approve(Request $request, Loan $loan)
     {
         try {
-            ApproveLoanAction::run($request, $loan);
+            LoanApprover::run($request, $loan);
         } catch (\Exception $e) {
             logger('Error occurred approving loan', ['error' => $e->getMessage()]);
 
@@ -30,7 +30,7 @@ class ApproveLoanController extends Controller
     {
         $request->merge(['status' => Loan::APPROVED]);
 
-        $loans = LoanSearchQuery::run($request);
+        $loans = LoanSearch::run($request);
 
         return view('dashboard.loans.approved', compact('loans'));
     }

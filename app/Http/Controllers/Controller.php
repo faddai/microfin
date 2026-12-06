@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\ExportDataToCsvAction;
+use App\Actions\CsvDataExporter;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Http\Request;
@@ -36,7 +36,7 @@ class Controller extends BaseController
 
         switch ($format) {
             case 'csv':
-                return ExportDataToCsvAction::run($data, $filename);
+                return CsvDataExporter::run($data, $filename);
                 break;
 
             case 'pdf':

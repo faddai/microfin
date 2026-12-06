@@ -7,7 +7,7 @@
 
 namespace App\Jobs;
 
-use App\Actions\AddLoanStatementEntryAction;
+use App\Actions\LoanStatementEntryCreator;
 use App\Entities\Fee;
 use App\Entities\Loan;
 use App\Entities\LoanRepayment;
@@ -75,7 +75,7 @@ class PostAccruedReceivablesToLoanAccountStatementJob implements ShouldQueue
                             'created_at' => $repayment->due_date,
                         ]);
 
-                        AddLoanStatementEntryAction::run($request, $repayment->loan);
+                        LoanStatementEntryCreator::run($request, $repayment->loan);
 
                         $posted++;
                     }
@@ -87,7 +87,7 @@ class PostAccruedReceivablesToLoanAccountStatementJob implements ShouldQueue
                         })
                         ->each(function (Fee $fee) use ($repayment, &$posted) {
                             if ($fee->pivot->amount > 0) {
-                                AddLoanStatementEntryAction::run(new Request([
+                                LoanStatementEntryCreator::run(new Request([
                                     'narration'  => $fee->name,
                                     'dr'         => $fee->pivot->amount / $repayment->loan->tenure->number_of_months,
                                     'value_date' => $repayment->due_date,

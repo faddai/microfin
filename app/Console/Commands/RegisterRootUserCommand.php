@@ -3,7 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Entities\User;
-use App\Actions\AddUserAction;
+use App\Actions\UserCreator;
 use Illuminate\Console\Command;
 use Illuminate\Http\Request;
 
@@ -100,7 +100,7 @@ class RegisterRootUserCommand extends Command
     {
         $request = new Request($user);
 
-        return AddUserAction::run($request, null, false);
+        return UserCreator::run($request, null, false);
     }
 
     private function isValidRegistration(array $user, $passwordConfirmation)

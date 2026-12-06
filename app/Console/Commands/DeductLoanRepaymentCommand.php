@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Actions\AutomatedLoanRepaymentAction;
+use App\Actions\AutomatedLoanRepayment;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 
@@ -33,6 +33,6 @@ class DeductLoanRepaymentCommand extends Command
 
         $dueDate = $dueDate ? Carbon::parse($dueDate) : Carbon::today();
 
-        AutomatedLoanRepaymentAction::run($dueDate);
+        AutomatedLoanRepayment::run($dueDate);
     }
 }

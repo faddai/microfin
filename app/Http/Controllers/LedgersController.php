@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Entities\Accounting\Ledger;
 use App\Entities\Accounting\LedgerCategory;
-use App\Actions\Accounting\AddLedgerAction;
+use App\Actions\Accounting\LedgerCreator;
 use Illuminate\Http\Request;
 
 class LedgersController extends Controller
@@ -26,7 +26,7 @@ class LedgersController extends Controller
         $this->validate($request, $this->rules);
 
         try {
-            AddLedgerAction::run($request);
+            LedgerCreator::run($request);
         } catch (\Exception $e) {
             logger('Error occurred', ['error' => $e]);
 
@@ -45,7 +45,7 @@ class LedgersController extends Controller
         $this->validate($request, $this->rules);
 
         try {
-            AddLedgerAction::run($request, $ledger);
+            LedgerCreator::run($request, $ledger);
         } catch (\Exception $e) {
             logger('Error occurred', ['error' => $e]);
 

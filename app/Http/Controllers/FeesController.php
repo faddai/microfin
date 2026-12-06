@@ -9,7 +9,7 @@ namespace App\Http\Controllers;
 
 use App\Entities\Fee;
 use App\Http\Requests\AddFeeFormRequest;
-use App\Actions\AddFeeAction;
+use App\Actions\FeeCreator;
 use Illuminate\Http\Request;
 
 class FeesController extends Controller
@@ -24,7 +24,7 @@ class FeesController extends Controller
     public function store(AddFeeFormRequest $request)
     {
         try {
-            AddFeeAction::run($request);
+            FeeCreator::run($request);
         } catch (\Exception $exception) {
             logger()->error('An error occurred while creating fee', compact('exception'));
 
@@ -49,7 +49,7 @@ class FeesController extends Controller
     public function update(AddFeeFormRequest $request, Fee $fee)
     {
         try {
-            AddFeeAction::run($request, $fee);
+            FeeCreator::run($request, $fee);
         } catch (\Exception $exception) {
             logger()->error('An error occurred while updating fee', compact('exception'));
 

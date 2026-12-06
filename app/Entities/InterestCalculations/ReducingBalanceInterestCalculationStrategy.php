@@ -8,7 +8,7 @@
 namespace App\Entities\InterestCalculations;
 
 use App\Entities\Loan;
-use App\Actions\AddLoanRepaymentAction;
+use App\Actions\LoanRepaymentCreator;
 use App\Traits\LoanInterestCalculation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -56,7 +56,7 @@ class ReducingBalanceInterestCalculationStrategy implements LoanInterestCalculat
                 'due_date'  => $dueDate,
             ]);
 
-            $repayments->push(AddLoanRepaymentAction::run($request));
+            $repayments->push(LoanRepaymentCreator::run($request));
 
             $loanAmount = $loanAmount - $principal < 0 ? 0 : $loanAmount - $principal;
         }

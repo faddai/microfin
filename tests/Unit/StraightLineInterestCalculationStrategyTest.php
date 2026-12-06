@@ -12,7 +12,7 @@ use App\Entities\LoanRepayment;
 use App\Entities\RepaymentPlan;
 use App\Entities\Tenure;
 use App\Events\LoanDisbursedEvent;
-use App\Actions\AddLoanAction;
+use App\Actions\LoanCreator;
 use Carbon\Carbon;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -34,7 +34,7 @@ class StraightLineInterestCalculationStrategyTest extends TestCase
 
         $this->request->merge($loan->toArray());
 
-        $loan = AddLoanAction::run($this->request);
+        $loan = LoanCreator::run($this->request);
 
         $loanCreatedAt = $loan->created_at->copy()->startOfDay(); // we don't care about what time it was created
 
@@ -83,7 +83,7 @@ class StraightLineInterestCalculationStrategyTest extends TestCase
                 ->toArray()
         );
 
-        $loan = AddLoanAction::run($this->request);
+        $loan = LoanCreator::run($this->request);
 
         $loanCreatedAt = $loan->created_at->copy()->startOfDay(); // we don't care about what time it was created
 
@@ -154,7 +154,7 @@ class StraightLineInterestCalculationStrategyTest extends TestCase
                 ->toArray()
         );
 
-        $loan = AddLoanAction::run($this->request);
+        $loan = LoanCreator::run($this->request);
 
         self::assertCount(5, $loan->schedule);
         self::assertEquals('2017-01-11', $loan->schedule->first()->due_date->format('Y-m-d'));
@@ -177,7 +177,7 @@ class StraightLineInterestCalculationStrategyTest extends TestCase
                 ->toArray()
         );
 
-        $loan = AddLoanAction::run($this->request);
+        $loan = LoanCreator::run($this->request);
 
         // Float sums carry epsilon error; PHPUnit 7.5 no longer applies an
         // implicit delta, so compare within a cent.

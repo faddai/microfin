@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Entities\Accounting\LedgerCategory;
-use App\Actions\Accounting\AddLedgerCategoryAction;
+use App\Actions\Accounting\LedgerCategoryCreator;
 use Illuminate\Http\Request;
 
 class LedgerCategoriesController extends Controller
@@ -16,7 +16,7 @@ class LedgerCategoriesController extends Controller
         ]);
 
         try {
-            AddLedgerCategoryAction::run($request);
+            LedgerCategoryCreator::run($request);
         } catch (\Exception $e) {
             logger('Error occurred', ['error' => $e]);
 

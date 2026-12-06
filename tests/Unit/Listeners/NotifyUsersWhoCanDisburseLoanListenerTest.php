@@ -8,7 +8,7 @@ use App\Entities\Loan;
 use App\Entities\Permission;
 use App\Entities\Role;
 use App\Entities\User;
-use App\Actions\ApproveLoanAction;
+use App\Actions\LoanApprover;
 use App\Notifications\LoanApprovedNotification;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -31,7 +31,7 @@ class NotifyUsersWhoCanDisburseLoanListenerTest extends TestCase
 
         $loan = Loan::factory()->create();
 
-        ApproveLoanAction::run($this->request, $loan);
+        LoanApprover::run($this->request, $loan);
 
         Notification::assertSentTo($accountants, LoanApprovedNotification::class);
     }

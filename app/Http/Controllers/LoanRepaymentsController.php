@@ -11,7 +11,7 @@ class LoanRepaymentsController extends Controller
     public function due(GetDueRepaymentsFormRequest $request)
     {
         $repayments = LoanRepayment::withoutGlobalScope('paid')->paginate(20);
-        //GetRepaymentsQuery::run($request);
+        //RepaymentsQuery::run($request);
 
         $creditOfficers = User::creditOfficers();
 

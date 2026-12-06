@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Entities\Accounting\Ledger;
-use App\Queries\GetTrialBalanceQuery;
+use App\Queries\TrialBalanceQuery;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -11,7 +11,7 @@ class TrialBalanceController extends Controller
 {
     public function index(Request $request)
     {
-        $ledgers = GetTrialBalanceQuery::run($request);
+        $ledgers = TrialBalanceQuery::run($request);
 
         return view('dashboard.accounting.ledgers.trial_balance', compact('ledgers'));
     }
@@ -31,7 +31,7 @@ class TrialBalanceController extends Controller
             'filename' => 'trial-balance-'.$today->format('d-m-Y'),
         ];
 
-        $trial = GetTrialBalanceQuery::run($request);
+        $trial = TrialBalanceQuery::run($request);
 
         $totalCr = 0;
         $totalDr = 0;
