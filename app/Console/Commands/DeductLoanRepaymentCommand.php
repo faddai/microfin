@@ -2,15 +2,12 @@
 
 namespace App\Console\Commands;
 
-use App\Jobs\AutomatedLoanRepaymentJob;
+use App\Actions\AutomatedLoanRepaymentAction;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
-use Illuminate\Foundation\Bus\DispatchesJobs;
 
 class DeductLoanRepaymentCommand extends Command
 {
-    use DispatchesJobs;
-
     /**
      * The name and signature of the console command.
      *
@@ -36,6 +33,6 @@ class DeductLoanRepaymentCommand extends Command
 
         $dueDate = $dueDate ? Carbon::parse($dueDate) : Carbon::today();
 
-        $this->dispatchSync(new AutomatedLoanRepaymentJob($dueDate));
+        AutomatedLoanRepaymentAction::run($dueDate);
     }
 }

@@ -4,14 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Entities\LoanProduct;
 use App\Http\Requests\AddLoanProductFormRequest;
-use App\Jobs\AddLoanProductJob;
+use App\Actions\AddLoanProductAction;
 
 class LoanProductsController extends Controller
 {
     public function store(AddLoanProductFormRequest $request)
     {
         try {
-            $this->dispatchSync(new AddLoanProductJob($request));
+            AddLoanProductAction::run($request);
         } catch (\Exception $exception) {
             logger()->error('Loan product could not be added.', compact('exception'));
 
@@ -28,7 +28,7 @@ class LoanProductsController extends Controller
     public function update(AddLoanProductFormRequest $request, LoanProduct $product)
     {
         try {
-            $this->dispatchSync(new AddLoanProductJob($request, $product));
+            AddLoanProductAction::run($request, $product);
         } catch (\Exception $exception) {
             logger()->error('Loan product could not be updated.', compact('exception'));
 

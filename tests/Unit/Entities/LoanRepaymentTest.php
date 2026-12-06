@@ -10,8 +10,8 @@ use App\Entities\Loan;
 use App\Entities\LoanRepayment;
 use App\Entities\RepaymentPlan;
 use App\Entities\Tenure;
-use App\Jobs\AddLoanJob;
-use App\Jobs\GenerateLoanRepaymentScheduleJob;
+use App\Actions\AddLoanAction;
+use App\Actions\GenerateLoanRepaymentScheduleAction;
 use Carbon\Carbon;
 use Tests\TestCase;
 
@@ -25,7 +25,7 @@ class LoanRepaymentTest extends TestCase
                 'client_id' => Client::factory()->create(['account_balance' => 400])->id,
             ]);
 
-        $repayments = $this->dispatchSync(new GenerateLoanRepaymentScheduleJob($loan));
+        $repayments = GenerateLoanRepaymentScheduleAction::run($loan);
 
         $firstRepayment = $repayments->first();
 
@@ -45,7 +45,7 @@ class LoanRepaymentTest extends TestCase
                 'client_id' => Client::factory()->individual()->create(['account_balance' => 400])->id,
             ]);
 
-        $repayments = $this->dispatchSync(new GenerateLoanRepaymentScheduleJob($loan));
+        $repayments = GenerateLoanRepaymentScheduleAction::run($loan);
 
         $firstRepayment = $repayments->first();
 
@@ -65,7 +65,7 @@ class LoanRepaymentTest extends TestCase
                 'interest_calculation_strategy' => Loan::STRAIGHT_LINE_STRATEGY,
             ]);
 
-        $schedule = $this->dispatchSync(new GenerateLoanRepaymentScheduleJob($loan));
+        $schedule = GenerateLoanRepaymentScheduleAction::run($loan);
 
         self::assertEqualsWithDelta(373.33, $schedule->first()->amount, 0.1);
 
@@ -115,7 +115,7 @@ class LoanRepaymentTest extends TestCase
 
                 $this->request->replace($loan->toArray());
 
-                $this->dispatchSync(new AddLoanJob($this->request));
+                AddLoanAction::run($this->request);
             });
 
         $this->artisan('microfin:recalibrate-missed-deductions');

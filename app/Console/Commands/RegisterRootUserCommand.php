@@ -3,15 +3,12 @@
 namespace App\Console\Commands;
 
 use App\Entities\User;
-use App\Jobs\AddUserJob;
+use App\Actions\AddUserAction;
 use Illuminate\Console\Command;
-use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Http\Request;
 
 class RegisterRootUserCommand extends Command
 {
-    use DispatchesJobs;
-
     /**
      * The name and signature of the console command.
      *
@@ -103,7 +100,7 @@ class RegisterRootUserCommand extends Command
     {
         $request = new Request($user);
 
-        return $this->dispatchSync(new AddUserJob($request, null, false));
+        return AddUserAction::run($request, null, false);
     }
 
     private function isValidRegistration(array $user, $passwordConfirmation)

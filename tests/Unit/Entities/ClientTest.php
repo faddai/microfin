@@ -9,8 +9,8 @@ use App\Entities\Client;
 use App\Entities\ClientTransaction;
 use App\Entities\User;
 use App\Events\DepositAddedEvent;
-use App\Jobs\AddClientDepositJob;
-use App\Jobs\AddClientJob;
+use App\Actions\AddClientDepositAction;
+use App\Actions\AddClientAction;
 use Tests\TestCase;
 
 class ClientTest extends TestCase
@@ -31,7 +31,7 @@ class ClientTest extends TestCase
             ->toArray()
         );
 
-        $this->dispatchSync(new AddClientDepositJob($this->request, $client));
+        AddClientDepositAction::run($this->request, $client);
 
         self::assertEquals(3200, $client->getAccountBalance(false));
     }
@@ -52,7 +52,7 @@ class ClientTest extends TestCase
             ->toArray()
         );
 
-        $this->dispatchSync(new AddClientDepositJob($this->request, $client));
+        AddClientDepositAction::run($this->request, $client);
 
         self::assertTrue($client->isDeductable());
     }
@@ -71,7 +71,7 @@ class ClientTest extends TestCase
             Client::factory()->make()->toArray() + ['type' => 'individual']
         );
 
-        $client = $this->dispatchSync(new AddClientJob($this->request));
+        $client = AddClientAction::run($this->request);
 
         self::assertEquals('00100001', $client->account_number);
 
@@ -80,7 +80,7 @@ class ClientTest extends TestCase
             ->each(function (Client $client) {
                 $this->request->replace(array_merge($client->toArray(), ['type' => 'corporate']));
 
-                $this->dispatchSync(new AddClientJob($this->request));
+                AddClientAction::run($this->request);
             });
 
         self::assertCount(4, Client::all());

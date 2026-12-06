@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Entities\Zone;
 use App\Http\Requests\AddZoneFormRequest;
-use App\Jobs\AddZoneJob;
+use App\Actions\AddZoneAction;
 use Illuminate\Http\Request;
 
 class ZonesController extends Controller
@@ -19,7 +19,7 @@ class ZonesController extends Controller
     public function store(Request $request)
     {
         try {
-            $this->dispatchSync(new AddZoneJob($request));
+            AddZoneAction::run($request);
         } catch (\Exception $e) {
             logger()->error('Zone could not be added', ['error' => $e->getMessage()]);
 
@@ -42,7 +42,7 @@ class ZonesController extends Controller
     public function update(AddZoneFormRequest $request, Zone $zone)
     {
         try {
-            $this->dispatchSync(new AddZoneJob($request, $zone));
+            AddZoneAction::run($request, $zone);
         } catch (\Exception $e) {
             logger()->error('Zone could not be updated', ['error' => $e->getMessage()]);
 

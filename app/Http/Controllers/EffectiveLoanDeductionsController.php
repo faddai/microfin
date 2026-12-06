@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Jobs\GetEffectiveLoanDeductionsJob;
+use App\Queries\GetEffectiveLoanDeductionsQuery;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -15,7 +15,7 @@ class EffectiveLoanDeductionsController extends Controller
         $endDate = Carbon::parse(request('endDate', Carbon::today()))->format('M d, Y');
 
         try {
-            $deductions = dispatch_sync(new GetEffectiveLoanDeductionsJob($request));
+            $deductions = GetEffectiveLoanDeductionsQuery::run($request);
         } catch (\Exception $e) {
             logger()->error('Error whiles retrieving loan deductions', [$e]);
         }

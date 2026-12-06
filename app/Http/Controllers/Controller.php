@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Jobs\ExportDataToCsvJob;
+use App\Actions\ExportDataToCsvAction;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller as BaseController;
@@ -13,7 +12,7 @@ use Illuminate\Support\Str;
 
 class Controller extends BaseController
 {
-    use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
+    use AuthorizesRequests, ValidatesRequests;
 
     /**
      * @param Request    $request
@@ -37,7 +36,7 @@ class Controller extends BaseController
 
         switch ($format) {
             case 'csv':
-                return $this->dispatchSync(new ExportDataToCsvJob($data, $filename));
+                return ExportDataToCsvAction::run($data, $filename);
                 break;
 
             case 'pdf':

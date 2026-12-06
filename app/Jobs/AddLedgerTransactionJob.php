@@ -2,11 +2,12 @@
 
 namespace App\Jobs;
 
+use App\Actions\AddLedgerEntryAction;
 use App\Entities\Accounting\LedgerTransaction;
 use App\Exceptions\UnbalancedLedgerEntryException;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Foundation\Bus\DispatchesJobs;
+use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Http\Request;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Collection;
@@ -15,7 +16,7 @@ use Ramsey\Uuid\Uuid;
 
 class AddLedgerTransactionJob implements ShouldQueue
 {
-    use InteractsWithQueue, Queueable, DispatchesJobs;
+    use Dispatchable, InteractsWithQueue, Queueable;
 
     /**
      * @var Request
@@ -65,13 +66,13 @@ class AddLedgerTransactionJob implements ShouldQueue
             $this->ledgerEntries->each(function ($entry) {
                 $entry = collect($entry);
 
-                $this->dispatchSync(new AddLedgerEntryJob(new Request([
+                AddLedgerEntryAction::run(new Request([
                     'transaction_id' => $this->transaction->uuid,
                     'dr'             => $entry->get('dr', 0),
                     'cr'             => $entry->get('cr', 0),
                     'ledger_id'      => $entry->get('ledger_id'),
                     'narration'      => $entry->get('narration'),
-                ])));
+                ]));
             });
 
             return $this->transaction;

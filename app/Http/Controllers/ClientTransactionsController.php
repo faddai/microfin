@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Entities\Accounting\LedgerCategory;
 use App\Entities\Client;
 use App\Exceptions\NoDataAvailableForExportException;
-use App\Jobs\Exports\GetDataForClientTransactionsExport;
-use App\Jobs\GetClientTransactionsJob;
+use App\Queries\Exports\GetDataForClientTransactionsExportQuery;
+use App\Queries\GetClientTransactionsQuery;
 use Illuminate\Http\Request;
 
 class ClientTransactionsController extends Controller
@@ -15,7 +15,7 @@ class ClientTransactionsController extends Controller
     {
         $clients = Client::with('clientable')->get();
         $ledgers = LedgerCategory::getBankOrCashLedgers();
-        $transactions = $this->dispatchSync(new GetClientTransactionsJob($request));
+        $transactions = GetClientTransactionsQuery::run($request);
 
         return view('dashboard.client_transactions.index', compact('clients', 'ledgers', 'transactions'));
     }
@@ -26,7 +26,7 @@ class ClientTransactionsController extends Controller
         $options['view'] = 'pdf.client_transactions';
         $options['dataKey'] = 'transactions';
 
-        $transactions = $this->dispatchSync(new GetDataForClientTransactionsExport($request, $client));
+        $transactions = GetDataForClientTransactionsExportQuery::run($request, $client);
 
         if (!$transactions->count()) {
             throw new NoDataAvailableForExportException();

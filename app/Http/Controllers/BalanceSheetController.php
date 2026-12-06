@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Jobs\Reports\GenerateBalanceSheetReportJob;
+use App\Actions\Reports\GenerateBalanceSheetReportAction;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -12,7 +12,7 @@ class BalanceSheetController extends Controller
 {
     public function index(Request $request)
     {
-        $balanceSheet = $this->dispatchSync(new GenerateBalanceSheetReportJob($request));
+        $balanceSheet = GenerateBalanceSheetReportAction::run($request);
 
         return view('dashboard.accounting.balance_sheet.index', compact('balanceSheet'));
     }
@@ -22,7 +22,7 @@ class BalanceSheetController extends Controller
         $today = Carbon::today();
         $filename = sprintf('balance-sheet-%s.csv', $today->format('d-m-Y'));
 
-        $balanceSheet = $this->dispatchSync(new GenerateBalanceSheetReportJob($request));
+        $balanceSheet = GenerateBalanceSheetReportAction::run($request);
 
         $csv = Writer::createFromFileObject(new \SplTempFileObject());
 

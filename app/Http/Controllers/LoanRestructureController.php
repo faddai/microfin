@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Entities\Loan;
-use App\Jobs\LoanSearchJob;
+use App\Queries\LoanSearchQuery;
 use Illuminate\Http\Request;
 
 class LoanRestructureController extends Controller
@@ -12,7 +12,7 @@ class LoanRestructureController extends Controller
     {
         $request->merge(['status' => Loan::RESTRUCTURED]);
 
-        $loans = $this->dispatchSync(new LoanSearchJob($request));
+        $loans = LoanSearchQuery::run($request);
 
         return view('dashboard.loans.restructured', compact('loans'));
     }

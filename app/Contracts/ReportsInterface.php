@@ -22,7 +22,7 @@ interface ReportsInterface
      *
      * @return Collection
      */
-    public function handle(): Collection;
+    public function execute(): Collection;
 
     /**
      * Returns the title of this report.

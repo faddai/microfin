@@ -7,7 +7,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Jobs\Reports\GenerateIncomeStatementReportJob;
+use App\Actions\Reports\GenerateIncomeStatementReportAction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use League\Csv\Writer;
@@ -16,14 +16,14 @@ class IncomeStatementController extends Controller
 {
     public function index(Request $request)
     {
-        $incomeStatement = $this->dispatchSync(new GenerateIncomeStatementReportJob($request));
+        $incomeStatement = GenerateIncomeStatementReportAction::run($request);
 
         return view('dashboard.accounting.income_statement.index', compact('incomeStatement'));
     }
 
     public function download(Request $request)
     {
-        $incomeStatement = $this->dispatchSync(new GenerateIncomeStatementReportJob($request));
+        $incomeStatement = GenerateIncomeStatementReportAction::run($request);
 
         $filename = vsprintf('income-statement-%s_%s.csv', [$incomeStatement->startDate, $incomeStatement->endDate]);
 

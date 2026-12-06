@@ -11,7 +11,7 @@ use App\Entities\Loan;
 use App\Entities\LoanRepayment;
 use App\Entities\RepaymentPlan;
 use App\Entities\Tenure;
-use App\Jobs\AddLoanJob;
+use App\Actions\AddLoanAction;
 use Carbon\Carbon;
 use Tests\TestCase;
 
@@ -34,7 +34,7 @@ class ReducingBalanceInterestCalculationStrategyTest extends TestCase
 
         $this->request->merge($loan->toArray());
 
-        $loan = $this->dispatchSync(new AddLoanJob($this->request));
+        $loan = AddLoanAction::run($this->request);
 
         $schedule = $loan->schedule;
 
@@ -73,7 +73,7 @@ class ReducingBalanceInterestCalculationStrategyTest extends TestCase
 
         $this->request->merge($loan->toArray());
 
-        $loan = $this->dispatchSync(new AddLoanJob($this->request));
+        $loan = AddLoanAction::run($this->request);
 
         $schedule = $loan->schedule;
 
@@ -108,7 +108,7 @@ class ReducingBalanceInterestCalculationStrategyTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatchSync(new AddLoanJob($this->request));
+        $loan = AddLoanAction::run($this->request);
 
         // Float sums carry epsilon error (e.g. 6000.00000000002); PHPUnit 7.5
         // no longer applies an implicit delta, so compare within a cent.
@@ -138,7 +138,7 @@ class ReducingBalanceInterestCalculationStrategyTest extends TestCase
 
         $this->request->merge($loan->toArray());
 
-        $loan = $this->dispatchSync(new AddLoanJob($this->request));
+        $loan = AddLoanAction::run($this->request);
 
         $schedule = $loan->schedule;
 

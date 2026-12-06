@@ -8,7 +8,7 @@
 namespace App\Listeners;
 
 use App\Events\LoanDisbursedEvent;
-use App\Jobs\AddLoanStatementEntryJob;
+use App\Actions\AddLoanStatementEntryAction;
 use App\Jobs\PostAccruedReceivablesToLoanAccountStatementJob;
 use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Http\Request;
@@ -23,12 +23,12 @@ class PostDisbursementToLoanAccountStatement
         DB::transaction(function () use ($event) {
             $loan = $event->loan;
 
-            $this->dispatchSync(new AddLoanStatementEntryJob(new Request([
+            AddLoanStatementEntryAction::run(new Request([
                 'dr'         => $loan->amount,
                 'narration'  => 'Loan disbursed',
                 'value_date' => $loan->disbursed_at,
                 'created_at' => $loan->disbursed_at,
-            ]), $loan));
+            ]), $loan);
 
             // Post interest accrued to the loan statement for backdated loans
             $loan->isBackdated() && $this->dispatchSync(new PostAccruedReceivablesToLoanAccountStatementJob($loan));

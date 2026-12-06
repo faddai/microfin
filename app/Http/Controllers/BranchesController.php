@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Entities\Branch;
 use App\Http\Requests\AddBranchFormRequest;
-use App\Jobs\AddBranchJob;
+use App\Actions\AddBranchAction;
 use Illuminate\Http\Request;
 
 class BranchesController extends Controller
@@ -19,7 +19,7 @@ class BranchesController extends Controller
     public function store(AddBranchFormRequest $request)
     {
         try {
-            $this->dispatchSync(new AddBranchJob($request));
+            AddBranchAction::run($request);
         } catch (\Exception $e) {
             logger()->error('Branch could not be created', ['error' => $e->getMessage()]);
 
@@ -44,7 +44,7 @@ class BranchesController extends Controller
     public function destroy(AddBranchFormRequest $request, Branch $branch)
     {
         try {
-            $this->dispatchSync(new AddBranchJob($request, $branch));
+            AddBranchAction::run($request, $branch);
         } catch (\Exception $e) {
             logger()->error('Branch could not be updated', ['error' => $e->getMessage()]);
 

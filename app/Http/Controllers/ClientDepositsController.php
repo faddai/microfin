@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Entities\Accounting\LedgerCategory;
 use App\Entities\Client;
 use App\Http\Requests\DepositFormRequest;
-use App\Jobs\AddClientDepositJob;
+use App\Actions\AddClientDepositAction;
 
 class ClientDepositsController extends Controller
 {
@@ -20,7 +20,7 @@ class ClientDepositsController extends Controller
     public function store(DepositFormRequest $request)
     {
         try {
-            $this->dispatchSync(new AddClientDepositJob($request, Client::findOrFail($request->get('client_id'))));
+            AddClientDepositAction::run($request, Client::findOrFail($request->get('client_id')));
         } catch (\Exception $exception) {
             logger('Deposit could not be recorded', compact('exception'));
 
