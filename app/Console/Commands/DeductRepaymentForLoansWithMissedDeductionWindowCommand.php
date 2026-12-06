@@ -2,14 +2,11 @@
 
 namespace App\Console\Commands;
 
-use App\Jobs\DeductRepaymentForLoansWithMissedDeductionWindowJob;
+use App\Actions\MissedWindowRepaymentDeductor;
 use Illuminate\Console\Command;
-use Illuminate\Foundation\Bus\DispatchesJobs;
 
 class DeductRepaymentForLoansWithMissedDeductionWindowCommand extends Command
 {
-    use DispatchesJobs;
-
     /**
      * The name and signature of the console command.
      *
@@ -31,7 +28,7 @@ class DeductRepaymentForLoansWithMissedDeductionWindowCommand extends Command
      */
     public function handle()
     {
-        $this->dispatchSync(new DeductRepaymentForLoansWithMissedDeductionWindowJob());
+        MissedWindowRepaymentDeductor::run();
 
         $this->info('Deductions have finished processing');
     }

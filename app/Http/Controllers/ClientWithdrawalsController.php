@@ -9,14 +9,14 @@ namespace App\Http\Controllers;
 
 use App\Entities\Client;
 use App\Http\Requests\DepositFormRequest;
-use App\Jobs\AddClientWithdrawalJob;
+use App\Actions\ClientWithdrawalCreator;
 
 class ClientWithdrawalsController extends Controller
 {
     public function store(DepositFormRequest $request)
     {
         try {
-            $this->dispatchSync(new AddClientWithdrawalJob($request, Client::findOrFail($request->get('client_id'))));
+            ClientWithdrawalCreator::run($request, Client::findOrFail($request->get('client_id')));
         } catch (\Exception $exception) {
             logger()->error('Error occurred whiles saving withdrawal', compact('exception'));
 

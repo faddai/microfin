@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Entities\Client;
 use App\Entities\User;
 use App\Http\Requests;
-use App\Jobs\AddClientJob;
+use App\Actions\ClientCreator;
 use Illuminate\Http\Request;
 
 class ClientsController extends Controller
@@ -61,7 +61,7 @@ class ClientsController extends Controller
     public function store(Requests\AddClientFormRequest $request)
     {
         try {
-            $client = $this->dispatchSync(new AddClientJob($request));
+            $client = ClientCreator::run($request);
 
             flash()->success('The Client has successfully been created');
 
@@ -105,7 +105,7 @@ class ClientsController extends Controller
     public function update(Requests\AddClientFormRequest $request, Client $client)
     {
         try {
-            $this->dispatchSync(new AddClientJob($request, $client));
+            ClientCreator::run($request, $client);
         } catch (\Exception $e) {
             logger()->error('Updating client failed', ['error' => $e->getMessage()]);
 

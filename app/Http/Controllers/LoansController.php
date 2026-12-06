@@ -17,12 +17,12 @@ use App\Entities\Tenure;
 use App\Entities\User;
 use App\Entities\Zone;
 use App\Http\Requests;
-use App\Jobs\AddLoanJob;
-use App\Jobs\Exports\GetDataForLoanScheduleExport;
-use App\Jobs\Exports\GetDataForLoanStatementExport;
-use App\Jobs\GenerateLoanRepaymentScheduleJob;
-use App\Jobs\LoanSearchJob;
-use App\Jobs\RestructureLoanJob;
+use App\Actions\LoanCreator;
+use App\Queries\Exports\LoanScheduleExportDataQuery;
+use App\Queries\Exports\LoanStatementExportDataQuery;
+use App\Actions\LoanRepaymentScheduleGenerator;
+use App\Queries\LoanSearch;
+use App\Actions\LoanRestructurer;
 use Illuminate\Http\Request;
 
 class LoansController extends Controller
@@ -31,7 +31,7 @@ class LoansController extends Controller
     {
         $request->merge(['status' => 'pending']);
 
-        $loans = $this->dispatchSync(new LoanSearchJob($request));
+        $loans = LoanSearch::run($request);
 
         return view('dashboard.loans.index', compact('loans'));
     }
@@ -66,7 +66,7 @@ class LoansController extends Controller
     public function store(Requests\AddLoanFormRequest $request)
     {
         try {
-            $this->dispatchSync(new AddLoanJob($request));
+            LoanCreator::run($request);
         } catch (\Exception $exception) {
             logger()->error('Loan could not be created', compact('exception'));
 
@@ -101,10 +101,10 @@ class LoansController extends Controller
         try {
             if ($request->has('restructure')) {
                 $message = 'Restructure successful. A new Loan has been created pending approval.';
-                $this->dispatchSync(new RestructureLoanJob($request, $loan));
+                LoanRestructurer::run($request, $loan);
             } else {
                 $message = 'The loan been updated';
-                $this->dispatchSync(new AddLoanJob($request, $loan));
+                LoanCreator::run($request, $loan);
             }
 
             flash()->success($message);
@@ -129,7 +129,7 @@ class LoansController extends Controller
     public function regenerateRepaymentSchedule(Loan $loan)
     {
         try {
-            $this->dispatchSync(new GenerateLoanRepaymentScheduleJob($loan, true));
+            LoanRepaymentScheduleGenerator::run($loan, true);
         } catch (\Exception $exception) {
             logger()->error('An error occurred while regenerating repayment schedule', compact('exception'));
         }
@@ -148,7 +148,7 @@ class LoansController extends Controller
      */
     public function search(Request $request)
     {
-        $loans = $this->dispatchSync(new LoanSearchJob($request));
+        $loans = LoanSearch::run($request);
 
         $view = $request->get('status') === Loan::PENDING ? 'index' : $request->get('status');
 
@@ -170,7 +170,7 @@ class LoansController extends Controller
             'orientation' => 'landscape',
         ];
 
-        $schedule = $this->dispatchSync(new GetDataForLoanScheduleExport($request, $loan));
+        $schedule = LoanScheduleExportDataQuery::run($request, $loan);
 
         return $this->export($request, $schedule, $options);
     }
@@ -190,7 +190,7 @@ class LoansController extends Controller
             'orientation' => 'landscape',
         ];
 
-        $statement = $this->dispatchSync(new GetDataForLoanStatementExport($request, $loan));
+        $statement = LoanStatementExportDataQuery::run($request, $loan);
 
         return $this->export($request, $statement, $options);
     }

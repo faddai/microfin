@@ -8,7 +8,7 @@
 namespace App\Entities\InterestCalculations;
 
 use App\Entities\Loan;
-use App\Jobs\AddLoanRepaymentJob;
+use App\Actions\LoanRepaymentCreator;
 use App\Traits\LoanInterestCalculation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -62,7 +62,7 @@ class StraightLineInterestCalculationStrategy implements LoanInterestCalculation
                 'due_date'  => $dueDate,
             ]);
 
-            $repayments->push($this->dispatchSync(new AddLoanRepaymentJob($request)));
+            $repayments->push(LoanRepaymentCreator::run($request));
         }
 
         return $repayments;

@@ -13,7 +13,7 @@ use App\Entities\Fee;
 use App\Entities\Loan;
 use App\Entities\RepaymentPlan;
 use App\Entities\Tenure;
-use App\Jobs\AddLoanJob;
+use App\Actions\LoanCreator;
 use Carbon\Carbon;
 use Tests\TestCase;
 
@@ -37,7 +37,7 @@ class LoanDisbursalListenerTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatchSync(new AddLoanJob($this->request));
+        $loan = LoanCreator::run($this->request);
 
         self::assertEquals(0, $loan->client->getAccountBalance(false));
 
@@ -77,7 +77,7 @@ class LoanDisbursalListenerTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatchSync(new AddLoanJob($this->request));
+        $loan = LoanCreator::run($this->request);
 
         self::assertEquals(500, $loan->getTotalFees());
         self::assertEquals(350, $loan->getUpfrontFees());
@@ -128,7 +128,7 @@ class LoanDisbursalListenerTest extends TestCase
                 ->toArray()
         );
 
-        $loan = $this->dispatchSync(new AddLoanJob($this->request));
+        $loan = LoanCreator::run($this->request);
 
         self::assertEquals(400, $loan->getTotalFees());
         self::assertEquals(0, $loan->getUpfrontFees());

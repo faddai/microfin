@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Entities\Loan;
-use App\Jobs\DisburseLoanJob;
-use App\Jobs\LoanSearchJob;
+use App\Actions\LoanDisburser;
+use App\Queries\LoanSearch;
 use Illuminate\Http\Request;
 
 class DisburseLoanController extends Controller
@@ -12,7 +12,7 @@ class DisburseLoanController extends Controller
     public function disburse(Request $request, Loan $loan)
     {
         try {
-            dispatch(new DisburseLoanJob($request, $loan));
+            LoanDisburser::run($request, $loan);
         } catch (\Exception $exception) {
             logger('Error occurred while disbursing loan: ', compact('exception'));
 
@@ -30,7 +30,7 @@ class DisburseLoanController extends Controller
     {
         $request->merge(['status' => 'disbursed']);
 
-        $loans = $this->dispatchSync(new LoanSearchJob($request));
+        $loans = LoanSearch::run($request);
 
         return view('dashboard.loans.disbursed', compact('loans'));
     }

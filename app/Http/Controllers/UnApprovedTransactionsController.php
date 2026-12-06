@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Entities\Accounting\UnapprovedLedgerTransaction;
 use App\Exceptions\LedgerEntryException;
 use App\Http\Requests\AddLedgerTransactionFormRequest;
-use App\Jobs\AddUnapprovedLedgerTransactionJob;
+use App\Actions\UnapprovedLedgerTransactionCreator;
 
 class UnApprovedTransactionsController extends Controller
 {
@@ -21,7 +21,7 @@ class UnApprovedTransactionsController extends Controller
     public function store(AddLedgerTransactionFormRequest $request)
     {
         try {
-            $this->dispatchSync(new AddUnapprovedLedgerTransactionJob($request));
+            UnapprovedLedgerTransactionCreator::run($request);
         } catch (LedgerEntryException $exception) {
             logger()->error('Error occurred, could not save ledger transaction', compact('exception'));
 

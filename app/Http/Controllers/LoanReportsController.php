@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Entities\BusinessSector;
 use App\Entities\LoanType;
 use App\Entities\User;
-use App\Jobs\Reports\GetLoanReportJob;
-use App\Jobs\Reports\GetLoanReportListJob;
+use App\Queries\Reports\LoanReportQuery;
+use App\Queries\Reports\LoanReportListQuery;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -15,7 +15,7 @@ class LoanReportsController extends Controller
 {
     public function index()
     {
-        $reports = $this->dispatchSync(new GetLoanReportListJob());
+        $reports = LoanReportListQuery::run();
 
         return view('dashboard.reports.loans.index', compact('reports'));
     }
@@ -28,7 +28,7 @@ class LoanReportsController extends Controller
 
         $sectors = BusinessSector::all();
 
-        $report = $this->dispatchSync(new GetLoanReportJob($request, $report));
+        $report = LoanReportQuery::run($request, $report);
 
         return view('dashboard.reports.loans.show', compact('report', 'creditOfficers', 'loanTypes', 'sectors'));
     }
@@ -41,7 +41,7 @@ class LoanReportsController extends Controller
             'filename' => sprintf('%s-%s', $report, Carbon::today()->format('Y-m-d')),
         ];
 
-        $report = $this->dispatchSync(new GetLoanReportJob($request, $report));
+        $report = LoanReportQuery::run($request, $report);
 
         return $this->export($request, $report, $options);
     }
